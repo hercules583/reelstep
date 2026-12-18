@@ -114,7 +114,7 @@ button:focus-visible{outline:3px solid #fca720;outline-offset:4px}
 .spot{position:absolute;transform:translate(-50%,-50%);width:29px;height:29px;background:var(--color);box-shadow:0 1px 10px #2224;border:4px solid white;border-radius:100%;padding:0;color:white;z-index:2}
 .spot:after{content:"";position:absolute;inset:-14px;border-radius:100%;background:var(--color);animation:ring 1.9s ease-out infinite;pointer-events:none}
 @keyframes ring{0%{transform:scale(.55);opacity:.48}100%{transform:scale(1.28);opacity:0}}
-.spot span{position:absolute;top:36px;left:-8px;white-space:normal;overflow-wrap:anywhere;width:max-content;max-width:min(27vw,215px);background:var(--color);border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #14141b2b;pointer-events:none}
+.spot span{position:absolute;top:36px;left:-8px;white-space:normal;overflow-wrap:anywhere;width:max-content;max-width:min(27vw,215px);background:var(--color);border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #14141b2b;pointer-events:auto}
 .left span{left:auto;right:-8px}.up span{top:auto;bottom:36px}.extra span{display:none}
 #frame:has(.spot:is(:focus,:hover)) span{display:none}
 #frame .spot:is(:focus,:hover) span{display:block}

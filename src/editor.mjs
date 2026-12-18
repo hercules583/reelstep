@@ -537,6 +537,7 @@ $('record').onclick=async()=>{
     const start=Date.now()
     const tick=()=>{$('status').textContent=t('Recording · ','录制中 · ')+clock((Date.now()-start)/1000)}
     recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+    recorder.onerror=()=>{recorder.onstop=null;stop();toast(t('Recording interrupted.','录制意外中断。'))}
     recorder.onstop=()=>{
       stop()
       if(!chunks.length)return toast(t('Empty recording.','录屏内容为空。'))
@@ -596,7 +597,7 @@ for(const id of ['html','gif','save'])$(id).onclick=()=>{
 
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
 window.addEventListener('keydown',e=>{
-  if(document.querySelector('dialog[open]')||e.isComposing)return
+  if(document.querySelector('dialog[open]')||e.isComposing||gesture)return
   const key=e.key.toLowerCase()
   if((e.metaKey||e.ctrlKey)&&key==='s'){e.preventDefault();$('save').click();return}
   if(e.target.matches('input,textarea,select'))return

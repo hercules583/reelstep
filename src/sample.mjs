@@ -151,7 +151,8 @@ export function sample(chinese) {
     scenes: titles.map((title,i)=>{
       const canvas=document.createElement('canvas')
       sampleArt(canvas,i,chinese)
-      return {title, id:'drift'+i, note:notes[i], image:canvas.toDataURL('image/jpeg',.91), masks:[],
-        pins:[{x:[1302,1277,1302,345][i]/1440, y:[790,449,790,819][i]/900, to:'next', label:labels[i]}]}
+      const pins=[{x:[1302,1277,1302,345][i]/1440, y:[790,449,790,819][i]/900, to:'next', label:labels[i]}]
+      if(i===0)pins.push({x:868/1440,y:56/900,to:'drift3',label:chinese?'直接查看收藏':'Go to my mixes'})
+      return {title, id:'drift'+i, note:notes[i], image:canvas.toDataURL('image/jpeg',.91), masks:[], pins}
     })}
 }
