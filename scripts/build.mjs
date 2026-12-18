@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const read = name => readFileSync('src/' + name, 'utf8').replaceAll('\r\n', '\n')
-const modules = ['core', 'sample', 'gif', 'player', 'media', 'editor']
+const modules = ['core', 'sample', 'projects', 'gif', 'player', 'media', 'editor']
 const js = modules.map(name => {
   const source = read(name + '.mjs')
     .replace(/^import .+ from .+$/gm, '')

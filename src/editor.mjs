@@ -1,5 +1,6 @@
 import { LIMIT, colors, clamp, pad, clock, removeScene, moveScene, readTour, rect, fit, detect, suggest } from './core.mjs'
 import { sample } from './sample.mjs'
+import { projectExample } from './projects.mjs'
 import { raster, loadImage, fingerprint, flatten, renderGif, openMovie, scanMovie } from './media.mjs'
 import { makePlayer } from './player.mjs'
 
@@ -63,12 +64,14 @@ function translate(){
     n.title=t(en,cn)
     n.setAttribute('aria-label',n.title)
   }
+  document.title=t('Reelstep · Make a clickable walkthrough','Reelstep · 制作可点击的操作教程')
+  $('liveExample').title=t('Example walkthrough','可点击的示例教程')
   $('language').textContent=t('中文','EN')
   $('seek').setAttribute('aria-label',t('Video time','视频时间'))
 }
 for(const n of document.querySelectorAll('[data-ico]')) n.prepend(icon(n.dataset.ico))
 for(const b of document.querySelectorAll('.close')) b.onclick=()=>b.closest('dialog').close()
-let project=sample(zh), at=0, active=0, mode='select', dirty=false, example=true
+let project=projectExample(zh), at=0, active=0, mode='select', dirty=false, example='project'
 const scene=()=>project.scenes[at]
 const currentPin=()=>scene().pins[active]
 const sceneName=(s,i)=>s.title || t('Scene ','步骤 ')+(i+1)
@@ -115,7 +118,8 @@ $('redo').onclick=()=>restore(future,past)
 $('language').onclick=()=>{
   zh=!zh
   translate()
-  if(example)project=sample(zh)
+  if(example)project=example==='drift'?sample(zh):projectExample(zh)
+  if(onStart()) showStart()
   render()
 }
 function go(i,pin=0){
@@ -137,7 +141,7 @@ function changeMode(next){
   }
   $('tip').textContent=mode==='mask'?t('Drag a rectangle over private details.','拖动框选需要遮挡的内容。'):
     mode==='pin'||!currentPin()?t('Click anywhere on the image to add a hotspot.','在画面上单击，添加点击点。'):
-    t('Drag the hotspot or click the image to move it.','拖动点击点，或单击画面更改它的位置。')
+    t('Drag the dot onto a button. Choose Preview to try the click.','把圆点拖到按钮上。想试试点击效果，请点右上角「预览」。')
 }
 for(const key of ['select','pin','mask']) $(key).onclick=()=>changeMode(mode===key?'select':key)
 $('addpin').onclick=()=>changeMode('pin')
@@ -304,9 +308,30 @@ $('overlay').onpointerup=e=>{
     }
   })
 }
+// The start screen plays a separate example. It never modifies an open draft.
+const onStart=()=>document.body.classList.contains('starting')
+function showStart(){
+  document.body.classList.add('starting')
+  const exampleDoc=example==='project'?project:projectExample(zh)
+  $('liveExample').srcdoc=makePlayer(exampleDoc,zh)
+  $('editExample').textContent=example==='project'&&!dirty?
+    t('Edit this example','编辑这个示例'):t('Return to editor','返回编辑器')
+  window.scrollTo(0,0)
+}
+function enterEditor(){
+  if(!onStart())return
+  document.body.classList.remove('starting')
+  $('liveExample').removeAttribute('srcdoc')
+  window.scrollTo(0,0)
+  layout()
+}
+$('home').onclick=showStart
+$('newTour').onclick=()=>importDialog(false)
+$('editExample').onclick=enterEditor
 $('help').onclick=()=>$('guide').showModal()
 translate()
 render()
+showStart()
 
 // File operations share a progress dialog. Commit changes only when every
 // source decoded, so a bad file or cancellation cannot leave half a tour.
@@ -346,6 +371,7 @@ async function readPicture(file){
 }
 function importDialog(append=false){
   $('append').checked=append
+  $('append').parentElement.hidden=onStart()&&!!example
   $('importBox').showModal()
 }
 $('add').onclick=()=>importDialog(true)
@@ -372,11 +398,16 @@ function openProject(doc,isExample=false){
   edit(()=>{project=doc;at=active=0})
   example=isExample
   dirty=!isExample
+  enterEditor()
   $('film').scrollTop=0
 }
 $('sample').onclick=()=>{
   $('importBox').close()
-  openProject(sample(zh),true)
+  openProject(projectExample(zh),'project')
+}
+$('music').onclick=()=>{
+  $('importBox').close()
+  openProject(sample(zh),'drift')
 }
 
 async function addImages(images,append){
@@ -395,6 +426,7 @@ async function addImages(images,append){
     at=offset
     active=0
   })
+  enterEditor()
   go(offset)
   toast(t('Review the suggested hotspots. Edit titles on the right.','请核对点击点并补充说明。'))
 }
@@ -569,11 +601,11 @@ function saveBlob(blob,ext){
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-$('theater').onclose=()=>document.querySelector('iframe').removeAttribute('srcdoc')
+$('theater').onclose=()=>$('previewFrame').removeAttribute('srcdoc')
 $('preview').onclick=()=>task(t('Preparing preview…','正在生成预览…'),async()=>{
   const clean=await flatten(project)
   progress(1)
-  document.querySelector('iframe').srcdoc=makePlayer(clean,zh)
+  $('previewFrame').srcdoc=makePlayer(clean,zh)
   $('theater').showModal()
 })
 $('export').onclick=()=>$('exportBox').showModal()
@@ -597,7 +629,7 @@ for(const id of ['html','gif','save'])$(id).onclick=()=>{
 
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
 window.addEventListener('keydown',e=>{
-  if(document.querySelector('dialog[open]')||e.isComposing||gesture)return
+  if(onStart()||document.querySelector('dialog[open]')||e.isComposing||gesture)return
   const key=e.key.toLowerCase()
   if((e.metaKey||e.ctrlKey)&&key==='s'){e.preventDefault();$('save').click();return}
   if(e.target.matches('input,textarea,select'))return
@@ -609,7 +641,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('paste',e=>{
   if(e.target.matches('input,textarea')||document.querySelector('dialog[open]'))return
   const images=Array.from(e.clipboardData.files).filter(isImage)
-  if(images.length){e.preventDefault();acceptFiles(images,!example)}
+  if(images.length){e.preventDefault();acceptFiles(images,!example&&!onStart())}
 })
 window.addEventListener('dragover',e=>{
   if(!e.dataTransfer.types.includes('Files'))return
@@ -622,5 +654,5 @@ window.addEventListener('drop',e=>{
   e.preventDefault()
   $('dropZone').hidden=true
   if(document.querySelector('dialog[open]')&&!$('importBox').open)return
-  acceptFiles(Array.from(e.dataTransfer.files),$('importBox').open?$('append').checked:!example)
+  acceptFiles(Array.from(e.dataTransfer.files),$('importBox').open?$('append').checked:!example&&!onStart())
 })

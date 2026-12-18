@@ -2,6 +2,34 @@
 
 Run `node scripts/tour.mjs path/to/tour.json output.html` from the repository. The output can be played directly or imported into the editor. Choose a fresh output path to avoid overwriting a previous demo.
 
+## Example
+
+Already collecting screenshots in Playwright, a CI job or a coding agent? Save this example as `tour.json` beside your images and run the included Node CLI. Use Node.js 20 or newer. No packages to install.
+
+```json
+{
+  "title": "Publish a page",
+  "scenes": [
+    {
+      "file": "draft.png",
+      "title": "Review your draft",
+      "pins": [
+        { "x": 0.87, "y": 0.09, "label": "Publish", "to": "done" }
+      ]
+    },
+    { "id": "done", "file": "published.png", "title": "Your page is live" }
+  ]
+}
+```
+
+```sh
+node scripts/tour.mjs tour.json demo.html
+```
+
+Coordinates run from 0 to 1 from the top left. Omit `to` for the next scene. Use `"lang": "zh"` for Chinese controls. Output must be a new file. The CLI embeds PNG and JPEG bytes directly, including any metadata. Use sanitized screenshots.
+
+## Reference
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `title` | string | Tour name, up to 80 characters. |

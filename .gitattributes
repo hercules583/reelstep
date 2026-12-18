@@ -3,3 +3,4 @@
 *.gif binary
 *.webm binary
 index.html linguist-generated=true
+examples/demo.html linguist-generated=true

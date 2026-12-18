@@ -10,8 +10,10 @@ Make changes in `src/`. The small bundler in `scripts/build.mjs` inlines modules
 
 ## Browser checks
 
-1. Open the editor locally. Preview the example, follow the first pin, go back and use the second pin to jump to scene four. Back should return to scene one.
-2. Load [the 8-second sample](examples/drift.webm). Review four scenes near 0, 2, 4 and 6 seconds. Remove a scene, seek to it, add it back and finish the import.
+1. Open `index.html`. On the start screen click **New project → Use template → Create project**. Check the final board. Switch languages. Choose **Edit this example**, change the first caption, then click the logo and **Return to editor**. Check that the caption survived. Preview the tour.
+   - Try **Import media → Drift (silent)**. Follow the first pin, go back, then use the other pin to jump to scene four. Back should return to scene one.
+   - Open `examples/demo.html` in the browser, then import the same file as a project. Both should show four scenes with the Chinese text.
+2. Test the two 8-second clips in `examples/` (`projects.webm` and `drift.webm`) through the start screen and the editor. Review four scenes near 0, 2, 4 and 6 seconds. Remove a scene, seek to it, add it back and finish the import.
 3. Drag a hotspot, add another, set an explicit destination, then reorder. Delete the destination and check the fallback. Undo and redo.
 4. Cover a detail on one scene. Save JSON, export HTML and export GIF. Verify the redaction in each file. Reopen the HTML in the editor and make another edit.
 5. Switch languages, test narrow widths and try a portrait screenshot. Verify the pin stays on the same image location.

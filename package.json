@@ -1,7 +1,7 @@
 {
   "name": "reelstep",
   "version": "0.1.0",
-  "description": "Turn screen recordings into clickable product demos that travel as a single HTML file.",
+  "description": "Turn a screen recording or screenshots into a step-by-step guide people can click through offline.",
   "license": "MIT",
   "type": "module",
   "private": true,

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; script-src 'unsafe-inline'; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<title>Reelstep — Interactive demo studio</title>
+<title>Reelstep · Make a clickable walkthrough</title>
 <style>/* STYLE */</style>
 </head>
-<body>
+<body class="starting">
 <header class="top">
-  <div class="identity"><svg viewBox="0 0 36 36" width="34" height="34" fill="none"><rect width="36" height="36" rx="10" fill="#6c49ea"/><path d="M8 9H21L28 16H15Z" fill="white"/><path d="M8 18H21L28 25H15Z" fill="#c6bbff"/><path d="M21 18H28V25Z" fill="white"/></svg>Reelstep</div>
+  <button id="home" class="identity flat" data-tip="Start screen|起始页"><svg viewBox="0 0 36 36" width="34" height="34" fill="none"><rect width="36" height="36" rx="10" fill="#6c49ea"/><path d="M8 9H21L28 16H15Z" fill="white"/><path d="M8 18H21L28 25H15Z" fill="#c6bbff"/><path d="M21 18H28V25Z" fill="white"/></svg>Reelstep</button>
   <span class="line"></span>
   <input id="project" maxlength="80" aria-label="Project title" data-tip="Rename project|修改项目名称" spellcheck="false">
   <div class="actions">
@@ -23,6 +23,28 @@
     <button id="export" class="primary" data-ico="send" data-tip="Export|导出"><span data-zh="导出">Export</span></button>
   </div>
 </header>
+<div id="welcome">
+  <div class="intro">
+    <h1><span data-zh="把软件录屏变成">Turn a recording into</span> <em data-zh="可点击的操作教程">a clickable guide</em></h1>
+    <p data-zh="想教客户怎么用软件？发给他一个 HTML 文件，他就能跟着提示自己点一遍，无需登录你的系统。">Show someone how to use your app. Send one HTML file they can click through without an account.</p>
+    <ol class="steps">
+      <li><b data-zh="选一段录屏或几张截图">Pick a video or screenshots</b><span data-zh="Reelstep 从录屏中挑出关键画面，你可以增删。">Reelstep picks still frames from video. Keep the ones you need.</span></li>
+      <li><b data-zh="标出要点哪里，写一句说明">Mark where to click</b><span data-zh="把圆点拖到按钮上，指定点击后显示哪张图。">Drag the dot to a button, add a hint and choose the next screen.</span></li>
+      <li><b data-zh="导出 HTML，发给对方">Export and share one HTML file</b><span data-zh="对方点圆点切换截图。演示无声，不会操作真实系统。">Each click changes the screenshot. No audio or live app actions.</span></li>
+    </ol>
+    <div class="welcomeActions">
+      <button class="primary" id="newTour" data-ico="upload"><span data-zh="导入录屏或截图">Import video or images</span></button>
+      <button id="editExample"><span data-zh="编辑这个示例">Edit this example</span></button>
+    </div>
+    <div class="local"><i data-ico="lock"></i><span data-zh="只在浏览器本地处理，不上传文件">Files stay in your browser</span></div>
+  </div>
+  <div class="try">
+    <div class="tryHeader"><strong data-zh="这是对方收到的演示">What your viewer sees</strong>
+      <span data-zh="点击紫色圆点试试">Click a purple dot to try it</span>
+    </div>
+    <iframe id="liveExample" sandbox="allow-scripts" title="Example walkthrough"></iframe>
+  </div>
+</div>
 <div class="workspace">
   <aside id="rail">
     <div class="railTop"><strong data-zh="步骤">Scenes</strong><span id="total"></span><button id="add" class="mini flat" data-ico="plus" data-tip="Append scenes|追加步骤"></button></div>
@@ -82,8 +104,8 @@
   <button id="browse" class="drop" data-ico="upload"><strong data-zh="拖入录屏或截图，或点击选择">Drop a recording or screenshots, or click to browse</strong>
     <small data-zh="MP4、WebM、PNG、JPG、WebP 或 Reelstep HTML / JSON">MP4, WebM, PNG, JPG, WebP or Reelstep HTML / JSON</small></button>
   <label class="check"><input type="checkbox" id="append"><span data-zh="追加到当前项目末尾">Append to this project</span></label>
-  <p data-zh="建议用短录屏，在重要操作后稍作停顿。每个项目最多 40 个步骤。可重新编辑导出的 HTML 或 JSON，原项目可撤销恢复。">Pause briefly after key actions. Up to 40 scenes per project. Reopen an exported HTML or JSON to edit it. You can undo the replacement.</p>
-  <div class="row"><button id="sample" class="flat" data-zh="恢复示例">Load example</button><button id="record" data-ico="record"><span data-zh="录制屏幕">Record screen</span></button></div>
+  <p data-zh="录屏会拆成静态图片，不保留声音。建议每次操作后稍作停顿。最多 40 步。也能重新打开导出的 HTML 或 JSON。">Recordings become still images without sound. Pause briefly after each action. Up to 40 steps. You can reopen a Reelstep HTML or JSON file to edit.</p>
+  <div class="row"><button id="sample" class="flat" data-zh="项目示例">Project demo</button><button id="music" class="flat" data-zh="音乐示例（无声）">Drift (silent)</button><button id="record" data-ico="record"><span data-zh="录制屏幕">Record screen</span></button></div>
 </dialog>
 <dialog id="review">
   <div class="head"><h2 data-zh="检查关键帧">Review keyframes</h2><button class="mini flat close" data-ico="x"></button></div>
@@ -101,7 +123,7 @@
 </dialog>
 <dialog id="exportBox">
   <div class="head"><h2 data-zh="导出演示">Export demo</h2><button class="mini flat close" data-ico="x"></button></div>
-  <button class="option" id="html" data-ico="file"><div><strong data-zh="交互式 HTML">Interactive HTML</strong><small data-zh="单个离线文件，保留交互和分支。重新导入即可编辑。">One offline file. Click to play, reimport to edit.</small></div></button>
+  <button class="option" id="html" data-ico="file"><div><strong data-zh="交互式 HTML">Interactive HTML</strong><small data-zh="把这个文件发给对方。打开后点圆点切换截图，离线可用，无声音。">Send this file to your viewer. Click the dots to move between stills. Works offline without sound.</small></div></button>
   <button class="option" id="gif" data-ico="film"><div><strong data-zh="GIF 动图">Animated GIF</strong><small data-zh="按步骤顺序播放，展示每步的第一个点击点。">All scenes in order, with the first hotspot highlighted.</small></div></button>
   <div class="row"><label class="inline"><span data-zh="GIF 宽度">GIF width</span><select id="width"><option>560</option><option selected>800</option><option>1080</option></select></label>
   <label class="inline"><span data-zh="停留">Hold</span><select id="duration"><option value="115">1.2 s</option><option value="180" selected>1.8 s</option><option value="320">3.2 s</option></select></label></div>
@@ -109,13 +131,16 @@
 </dialog>
 <dialog id="guide">
   <div class="head"><h2 data-zh="一分钟上手">Make a tour in a minute</h2><button class="mini flat close" data-ico="x"></button></div>
-  <ol><li data-zh="先点「预览」试玩示例。拖入录屏、粘贴截图，或用「导入素材」开始自己的演示。">Preview the example. Drop a video, paste a screenshot or choose Import media to start your tour.</li>
-  <li data-zh="自动分步根据画面差异选帧，不会读取真实鼠标事件。拖动或点击画面移动点击点，添加多个点击点制作分支。">Frame detection estimates visual changes, not mouse events. Move a hotspot by clicking the image or dragging it. Add more to create branches.</li>
-  <li data-zh="选择「遮挡」再框选隐私区域。点击遮挡块上的 × 可移除。保存后遮挡永久写入文件。">Select Redact and drag over sensitive areas. Remove a mask using ×. Masks become permanent in downloaded files.</li>
-  <li data-zh="左右键切换，Ctrl / ⌘ Z 撤销。保存工程供下次编辑。关闭页面前请保存，本工具不自动存储。">Navigate with ← → and undo with Ctrl / ⌘ Z. Save a project before closing. Your work only lives in this tab.</li></ol>
+  <ol>
+    <li data-zh="选「导入素材」，拖入录屏或一组截图。录屏会拆成静态画面。删掉多余的图，缺的可以从进度条上补。">Choose Import media. Drop in a recording or screenshots. Review the stills, remove extra frames or scrub to add a missing one.</li>
+    <li data-zh="选中左侧的步骤。把圆点拖到截图里的按钮上，在「提示文字」里写要做什么。点击位置是估计值，请逐步确认。">Pick a scene. Drag the suggested dot onto a control and change its button label. Check each location.</li>
+    <li data-zh="默认点一下就到下一张。需要分支时，添加点击点，再为每个点设置「点击后跳转至」。">A dot leads to the next screenshot by default. Add more hotspots and choose different destinations to create branches.</li>
+    <li data-zh="用「遮挡」框住隐私信息，再点「预览」走一遍。点击「导出」里的「交互式 HTML」生成发给对方的文件。演示不含音频。">Redact private details and use Preview to check the flow. Choose Export → Interactive HTML for a silent guide you can send.</li>
+    <li data-zh="关闭前点「保存」下载工程，或把导出的 HTML 拖回编辑器继续改。快捷键 Ctrl / ⌘ Z 撤销。">Save a project before closing. You can also drop an exported HTML back into the editor. Ctrl / ⌘ Z undoes an edit.</li>
+  </ol>
 </dialog>
 <dialog id="busy"><strong id="status"></strong><progress id="progress" max="1"></progress><button id="cancel" data-zh="取消">Cancel</button></dialog>
-<dialog id="theater"><div class="head"><strong data-zh="演示预览">Demo preview</strong><button class="close" data-ico="x"><span data-zh="退出预览">Exit preview</span></button></div><iframe title="Reelstep" sandbox="allow-scripts"></iframe></dialog>
+<dialog id="theater"><div class="head"><strong data-zh="演示预览">Demo preview</strong><button class="close" data-ico="x"><span data-zh="退出预览">Exit preview</span></button></div><iframe id="previewFrame" title="Reelstep" sandbox="allow-scripts"></iframe></dialog>
 <div id="toast" aria-live="polite" role="status" hidden></div>
 <div id="dropZone" hidden data-zh="松开以导入素材">Drop to import</div>
 <script>/* APP */</script>

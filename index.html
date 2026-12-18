@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; script-src 'unsafe-inline'; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
-<title>Reelstep — Interactive demo studio</title>
+<title>Reelstep · Make a clickable walkthrough</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#24242e;--muted:#747580;--edge:#e6e6eb;--accent:#6845e3;--light:#f1edff;--hover:#f5f5f8;--color:#7452ed}
 body{margin:0;background:white;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
@@ -145,11 +145,59 @@ input#project{order:3;flex-basis:100%;font-size:14px;padding:4px 1px}
 #inspector{border-left:0}section{padding:14px 18px}textarea{height:66px}#swatches{gap:14px}
 dialog{padding:16px}.row{flex-wrap:wrap;gap:8px}.timeline{flex-wrap:nowrap}#movie video{height:25vh}.row p{flex:1;min-width:120px}.pin{margin:-11px 0 0 -11px;width:22px;height:22px;border-width:2px}.pin span{font-size:11px;padding:5px 7px;top:31px}.pin.above span{bottom:31px}
 }
+
+/* First use. The example is the same player that ships in an HTML export. */
+button.identity{color:var(--ink);padding:4px 0;line-height:1.2}
+button.identity:enabled:hover{background:transparent;color:var(--accent)}
+body:not(.starting) #welcome,.starting .workspace,.starting .top>.line,.starting #project,.starting .actions>:not(#language){display:none}
+.starting .top{padding-inline:4.2vw;border-bottom:0}
+.starting #language{padding:8px 15px;border:1px solid var(--edge);color:var(--ink)}
+#welcome{display:grid;align-items:center;grid-template-columns:minmax(335px, .77fr) minmax(0,1.23fr);gap:clamp(25px,4vw,76px);max-width:1660px;padding:42px 5vw max(54px,8vh);margin:auto;min-height:calc(100dvh - 70px)}
+.intro h1{margin:0 0 20px;font-size:clamp(32px,3.28vw,55px);line-height:1.09;letter-spacing:-.045em}
+.intro h1 em{display:block;color:var(--accent);font-style:normal}
+html[lang=zh-CN] .intro h1{line-height:1.26;letter-spacing:-.02em}
+.intro>p{font-size:clamp(16px,1.22vw,20px);line-height:1.62;color:#515365;max-width:465px}
+.steps{padding:0;list-style:none;margin:clamp(21px,3.5vh,42px) 0;counter-reset:steps}
+.steps li{margin:18px 0;display:grid;grid-template-columns:35px 1fr;gap:4px 12px;font-size:15px;line-height:1.45;color:#666778}
+.steps li:before{counter-increment:steps;content:counter(steps);background:#f1edff;color:#5b3cc9;font-weight:650;border-radius:11px;height:35px;text-align:center;line-height:35px;grid-row:1/3}
+.steps li b{color:var(--ink);font-size:16px}
+.welcomeActions{display:flex;gap:10px;flex-wrap:wrap}
+.welcomeActions button{padding:13px 17px;font-size:15px}
+.intro>.local{justify-content:flex-start;padding:14px 0 0;color:#686a78;font-size:13px}
+.try{min-width:0;border-radius:26px;background:#ede9ff;padding:0 clamp(12px,1.6vw,27px) clamp(12px,1.6vw,27px);background:linear-gradient(135deg,#f2eeff,#dfdaff 68%,#d6e5ff)}
+.tryHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:19px 3px 17px;color:#362c60}
+.tryHeader span{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:550;color:#533bb3}
+.tryHeader span:before{content:"";height:9px;width:9px;border-radius:100%;background:#7452ed;box-shadow:0 0 0 4px #7452ed20}
+#liveExample{height:auto;aspect-ratio:1.23;min-height:430px;box-shadow:0 8px 24px #3930771a;border-radius:15px;background:white}
+#importBox .row{flex-wrap:wrap;gap:6px}
+@media(max-width:1150px){#welcome{padding-inline:3vw;gap:28px}.steps li{font-size:14px}.welcomeActions button{padding:12px;font-size:14px}#liveExample{min-height:460px}}
+@media(max-width:900px){
+  #welcome{grid-template-columns:1fr;gap:28px;padding:24px 5vw 42px;max-width:775px}
+  .intro{display:contents}
+  .intro h1{margin:0;grid-row:1;font-size:clamp(29px,5vw,42px)}
+  .intro h1 em{display:inline}
+  .intro>p{grid-row:2;margin:-14px 0 0;max-width:none}
+  .welcomeActions{grid-row:3;margin-top:-8px}
+  .try{grid-row:4}
+  #liveExample{min-height:410px}
+  .steps{grid-row:5;margin:0}
+  .intro>.local{grid-row:6;padding:0}
+}
+@media(max-width:500px){
+  #welcome{gap:22px;padding:14px 14px 30px}
+  .intro>p{font-size:15px;margin-top:-11px}
+  .welcomeActions button{font-size:13px;flex:1;padding:11px 6px}
+  .tryHeader{padding:13px 0;font-size:13px}
+  .tryHeader span{font-size:12px}.tryHeader strong{font-size:13px}
+  #liveExample{min-height:365px}
+  .try{padding:0 9px 9px;border-radius:16px}
+  #importBox .row button{font-size:12px;padding:6px}
+}
 </style>
 </head>
-<body>
+<body class="starting">
 <header class="top">
-  <div class="identity"><svg viewBox="0 0 36 36" width="34" height="34" fill="none"><rect width="36" height="36" rx="10" fill="#6c49ea"/><path d="M8 9H21L28 16H15Z" fill="white"/><path d="M8 18H21L28 25H15Z" fill="#c6bbff"/><path d="M21 18H28V25Z" fill="white"/></svg>Reelstep</div>
+  <button id="home" class="identity flat" data-tip="Start screen|起始页"><svg viewBox="0 0 36 36" width="34" height="34" fill="none"><rect width="36" height="36" rx="10" fill="#6c49ea"/><path d="M8 9H21L28 16H15Z" fill="white"/><path d="M8 18H21L28 25H15Z" fill="#c6bbff"/><path d="M21 18H28V25Z" fill="white"/></svg>Reelstep</button>
   <span class="line"></span>
   <input id="project" maxlength="80" aria-label="Project title" data-tip="Rename project|修改项目名称" spellcheck="false">
   <div class="actions">
@@ -162,6 +210,28 @@ dialog{padding:16px}.row{flex-wrap:wrap;gap:8px}.timeline{flex-wrap:nowrap}#movi
     <button id="export" class="primary" data-ico="send" data-tip="Export|导出"><span data-zh="导出">Export</span></button>
   </div>
 </header>
+<div id="welcome">
+  <div class="intro">
+    <h1><span data-zh="把软件录屏变成">Turn a recording into</span> <em data-zh="可点击的操作教程">a clickable guide</em></h1>
+    <p data-zh="想教客户怎么用软件？发给他一个 HTML 文件，他就能跟着提示自己点一遍，无需登录你的系统。">Show someone how to use your app. Send one HTML file they can click through without an account.</p>
+    <ol class="steps">
+      <li><b data-zh="选一段录屏或几张截图">Pick a video or screenshots</b><span data-zh="Reelstep 从录屏中挑出关键画面，你可以增删。">Reelstep picks still frames from video. Keep the ones you need.</span></li>
+      <li><b data-zh="标出要点哪里，写一句说明">Mark where to click</b><span data-zh="把圆点拖到按钮上，指定点击后显示哪张图。">Drag the dot to a button, add a hint and choose the next screen.</span></li>
+      <li><b data-zh="导出 HTML，发给对方">Export and share one HTML file</b><span data-zh="对方点圆点切换截图。演示无声，不会操作真实系统。">Each click changes the screenshot. No audio or live app actions.</span></li>
+    </ol>
+    <div class="welcomeActions">
+      <button class="primary" id="newTour" data-ico="upload"><span data-zh="导入录屏或截图">Import video or images</span></button>
+      <button id="editExample"><span data-zh="编辑这个示例">Edit this example</span></button>
+    </div>
+    <div class="local"><i data-ico="lock"></i><span data-zh="只在浏览器本地处理，不上传文件">Files stay in your browser</span></div>
+  </div>
+  <div class="try">
+    <div class="tryHeader"><strong data-zh="这是对方收到的演示">What your viewer sees</strong>
+      <span data-zh="点击紫色圆点试试">Click a purple dot to try it</span>
+    </div>
+    <iframe id="liveExample" sandbox="allow-scripts" title="Example walkthrough"></iframe>
+  </div>
+</div>
 <div class="workspace">
   <aside id="rail">
     <div class="railTop"><strong data-zh="步骤">Scenes</strong><span id="total"></span><button id="add" class="mini flat" data-ico="plus" data-tip="Append scenes|追加步骤"></button></div>
@@ -221,8 +291,8 @@ dialog{padding:16px}.row{flex-wrap:wrap;gap:8px}.timeline{flex-wrap:nowrap}#movi
   <button id="browse" class="drop" data-ico="upload"><strong data-zh="拖入录屏或截图，或点击选择">Drop a recording or screenshots, or click to browse</strong>
     <small data-zh="MP4、WebM、PNG、JPG、WebP 或 Reelstep HTML / JSON">MP4, WebM, PNG, JPG, WebP or Reelstep HTML / JSON</small></button>
   <label class="check"><input type="checkbox" id="append"><span data-zh="追加到当前项目末尾">Append to this project</span></label>
-  <p data-zh="建议用短录屏，在重要操作后稍作停顿。每个项目最多 40 个步骤。可重新编辑导出的 HTML 或 JSON，原项目可撤销恢复。">Pause briefly after key actions. Up to 40 scenes per project. Reopen an exported HTML or JSON to edit it. You can undo the replacement.</p>
-  <div class="row"><button id="sample" class="flat" data-zh="恢复示例">Load example</button><button id="record" data-ico="record"><span data-zh="录制屏幕">Record screen</span></button></div>
+  <p data-zh="录屏会拆成静态图片，不保留声音。建议每次操作后稍作停顿。最多 40 步。也能重新打开导出的 HTML 或 JSON。">Recordings become still images without sound. Pause briefly after each action. Up to 40 steps. You can reopen a Reelstep HTML or JSON file to edit.</p>
+  <div class="row"><button id="sample" class="flat" data-zh="项目示例">Project demo</button><button id="music" class="flat" data-zh="音乐示例（无声）">Drift (silent)</button><button id="record" data-ico="record"><span data-zh="录制屏幕">Record screen</span></button></div>
 </dialog>
 <dialog id="review">
   <div class="head"><h2 data-zh="检查关键帧">Review keyframes</h2><button class="mini flat close" data-ico="x"></button></div>
@@ -240,7 +310,7 @@ dialog{padding:16px}.row{flex-wrap:wrap;gap:8px}.timeline{flex-wrap:nowrap}#movi
 </dialog>
 <dialog id="exportBox">
   <div class="head"><h2 data-zh="导出演示">Export demo</h2><button class="mini flat close" data-ico="x"></button></div>
-  <button class="option" id="html" data-ico="file"><div><strong data-zh="交互式 HTML">Interactive HTML</strong><small data-zh="单个离线文件，保留交互和分支。重新导入即可编辑。">One offline file. Click to play, reimport to edit.</small></div></button>
+  <button class="option" id="html" data-ico="file"><div><strong data-zh="交互式 HTML">Interactive HTML</strong><small data-zh="把这个文件发给对方。打开后点圆点切换截图，离线可用，无声音。">Send this file to your viewer. Click the dots to move between stills. Works offline without sound.</small></div></button>
   <button class="option" id="gif" data-ico="film"><div><strong data-zh="GIF 动图">Animated GIF</strong><small data-zh="按步骤顺序播放，展示每步的第一个点击点。">All scenes in order, with the first hotspot highlighted.</small></div></button>
   <div class="row"><label class="inline"><span data-zh="GIF 宽度">GIF width</span><select id="width"><option>560</option><option selected>800</option><option>1080</option></select></label>
   <label class="inline"><span data-zh="停留">Hold</span><select id="duration"><option value="115">1.2 s</option><option value="180" selected>1.8 s</option><option value="320">3.2 s</option></select></label></div>
@@ -248,13 +318,16 @@ dialog{padding:16px}.row{flex-wrap:wrap;gap:8px}.timeline{flex-wrap:nowrap}#movi
 </dialog>
 <dialog id="guide">
   <div class="head"><h2 data-zh="一分钟上手">Make a tour in a minute</h2><button class="mini flat close" data-ico="x"></button></div>
-  <ol><li data-zh="先点「预览」试玩示例。拖入录屏、粘贴截图，或用「导入素材」开始自己的演示。">Preview the example. Drop a video, paste a screenshot or choose Import media to start your tour.</li>
-  <li data-zh="自动分步根据画面差异选帧，不会读取真实鼠标事件。拖动或点击画面移动点击点，添加多个点击点制作分支。">Frame detection estimates visual changes, not mouse events. Move a hotspot by clicking the image or dragging it. Add more to create branches.</li>
-  <li data-zh="选择「遮挡」再框选隐私区域。点击遮挡块上的 × 可移除。保存后遮挡永久写入文件。">Select Redact and drag over sensitive areas. Remove a mask using ×. Masks become permanent in downloaded files.</li>
-  <li data-zh="左右键切换，Ctrl / ⌘ Z 撤销。保存工程供下次编辑。关闭页面前请保存，本工具不自动存储。">Navigate with ← → and undo with Ctrl / ⌘ Z. Save a project before closing. Your work only lives in this tab.</li></ol>
+  <ol>
+    <li data-zh="选「导入素材」，拖入录屏或一组截图。录屏会拆成静态画面。删掉多余的图，缺的可以从进度条上补。">Choose Import media. Drop in a recording or screenshots. Review the stills, remove extra frames or scrub to add a missing one.</li>
+    <li data-zh="选中左侧的步骤。把圆点拖到截图里的按钮上，在「提示文字」里写要做什么。点击位置是估计值，请逐步确认。">Pick a scene. Drag the suggested dot onto a control and change its button label. Check each location.</li>
+    <li data-zh="默认点一下就到下一张。需要分支时，添加点击点，再为每个点设置「点击后跳转至」。">A dot leads to the next screenshot by default. Add more hotspots and choose different destinations to create branches.</li>
+    <li data-zh="用「遮挡」框住隐私信息，再点「预览」走一遍。点击「导出」里的「交互式 HTML」生成发给对方的文件。演示不含音频。">Redact private details and use Preview to check the flow. Choose Export → Interactive HTML for a silent guide you can send.</li>
+    <li data-zh="关闭前点「保存」下载工程，或把导出的 HTML 拖回编辑器继续改。快捷键 Ctrl / ⌘ Z 撤销。">Save a project before closing. You can also drop an exported HTML back into the editor. Ctrl / ⌘ Z undoes an edit.</li>
+  </ol>
 </dialog>
 <dialog id="busy"><strong id="status"></strong><progress id="progress" max="1"></progress><button id="cancel" data-zh="取消">Cancel</button></dialog>
-<dialog id="theater"><div class="head"><strong data-zh="演示预览">Demo preview</strong><button class="close" data-ico="x"><span data-zh="退出预览">Exit preview</span></button></div><iframe title="Reelstep" sandbox="allow-scripts"></iframe></dialog>
+<dialog id="theater"><div class="head"><strong data-zh="演示预览">Demo preview</strong><button class="close" data-ico="x"><span data-zh="退出预览">Exit preview</span></button></div><iframe id="previewFrame" title="Reelstep" sandbox="allow-scripts"></iframe></dialog>
 <div id="toast" aria-live="polite" role="status" hidden></div>
 <div id="dropZone" hidden data-zh="松开以导入素材">Drop to import</div>
 <script>'use strict';
@@ -534,6 +607,138 @@ function sample(chinese) {
       const pins=[{x:[1302,1277,1302,345][i]/1440, y:[790,449,790,819][i]/900, to:'next', label:labels[i]}]
       if(i===0)pins.push({x:868/1440,y:56/900,to:'drift3',label:chinese?'直接查看收藏':'Go to my mixes'})
       return {title, id:'drift'+i, note:notes[i], image:canvas.toDataURL('image/jpeg',.91), masks:[], pins}
+    })}
+}
+
+// projects.mjs
+// A fictional project board. The same four stills are used in both the
+// viewer and the editable example. Each pin points at a control in the image.
+function projectShot(canvas, step, chinese) {
+  const t = (en,zh) => chinese ? zh : en
+  canvas.width=1280
+  canvas.height=800
+  const c=canvas.getContext('2d')
+  const ink='#152f30', soft='#597374', white='#fff', paper='#f4f7f5'
+  function box(x,y,w,h,r,fill) {
+    c.fillStyle=fill
+    c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+  }
+  function type(value,x,y,size,weight=500,fill=ink,align='left'){
+    c.font=weight+' '+size+'px Arial, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif'
+    c.fillStyle=fill;c.textAlign=align;c.fillText(value,x,y)
+  }
+  function buttonFace(label,x,y,w){
+    box(x,y,w,76,18,ink)
+    type(label,x+26,y+49,29,650,white)
+  }
+  function cover(x,y,w,h,i){
+    const [bg,light,dark,disc]=[
+      ['#90d3cc','#d7f4ca','#216962','#fbf5ca'],
+      ['#ddd3fb','#c1b1ee','#6654a6','#fff6d8'],
+      ['#ffca95','#ff995d','#ce5748','#fff2bf']
+    ][i]
+    c.save();c.translate(x,y);c.scale(w/360,h/200)
+    c.beginPath();c.roundRect(0,0,360,200,20);c.clip()
+    box(0,0,360,200,0,bg)
+    if(i===1) {
+      for(let j=0;j<6;j++){
+        c.beginPath();c.arc(135,211,191-j*31,0,Math.PI*2)
+        c.fillStyle=[light,dark,bg][j%3];c.fill()
+      }
+      box(265,32,61,61,31,disc)
+    }else{
+      box(i?73:228,31,88,88,44,disc)
+      for(let j=0;j<3;j++){
+        c.beginPath();c.moveTo(0,200)
+        for(let k=0;k<=361;k+=2) c.lineTo(k,114+j*34+32*Math.sin(k/67+j*1.1+i))
+        c.lineTo(360,200)
+        c.fillStyle=[light,dark,ink][j];c.fill()
+      }
+    }
+    c.restore()
+  }
+  function face(x,y,initial='A',background='#ffddad'){
+    box(x,y,48,48,24,background);type(initial,x+24,y+33,23,650,ink,'center')
+  }
+  function nav(title){
+    box(0,0,1280,800,0,paper)
+    box(0,0,1280,100,0,white)
+    box(60,28,44,44,14,ink)
+    box(69,48,7,15,3,'#c3fda8');box(80,40,7,23,3,'#c3fda8');box(91,36,6,27,3,'#c3fda8')
+    type('Daymark',121,63,35,700)
+    type('/',318,62,32,400,'#a4b4b6')
+    type(title,354,61,28,600,soft)
+    face(1160,26)
+  }
+  const projects=t('Projects','项目'), launch=t('Product launch','产品发布'), name=t('Spring launch','春季新品发布')
+  nav(step===0?projects:step===3?name:t('New project','新建项目'))
+  if(step===0||step===1) {
+    const first=step===0
+    type(first?t('My projects','我的项目'):t('Choose a template','选择模板'),60,213,53,700)
+    type(first?t('3 active projects','3 个进行中的项目'):t('Start with a ready-made task list','选择一个模板，自动添加任务清单'),62,273,30,400,soft)
+    if(first)buttonFace(t('+ New project','＋ 新建项目'),935,152,283)
+    const names=first?[t('Brand refresh','品牌升级'),t('Design sprint','设计冲刺'),t('Team offsite','团队活动')]:
+      [launch,t('Design review','设计评审'),t('Weekly plan','每周计划')]
+    names.forEach((title,i)=>{
+      const x=60+i*397
+      box(x,332,365,377,26,white)
+      cover(x+14,346,337,183,first?i:2-i)
+      type(title,x+23,590,33,650)
+      if(first){
+        type([t('8 tasks','8 个任务'),t('6 tasks','6 个任务'),t('4 tasks','4 个任务')][i],x+24,650,26,400,soft)
+        face(x+270,615,'A')
+        face(x+300,615,'J','#c5e8dd')
+      }else{
+        box(x+22,618,320,65,13,'#e6f1ec')
+        type(t('Use template','使用模板'),x+43,661,27,650)
+        type('→',x+287,661,30)
+      }
+    })
+  }else if(step===2){
+    type(t('Review project','确认项目信息'),60,209,51,700)
+    box(62,266,1156,456,28,white)
+    cover(100,308,411,243,2)
+    type(launch,103,612,33,700)
+    type(t('Includes 3 starter tasks','包含 3 个初始任务'),103,659,26,400,soft)
+    type(t('Project name','项目名称'),570,337,27,600,soft)
+    box(570,360,591,84,15,paper)
+    type(name,593,414,32,600)
+    type(t('Visibility','可见范围'),570,498,27,600,soft)
+    type(t('Project members only','仅项目成员可见'),570,548,30,600)
+    buttonFace(t('Create project','创建项目'),878,602,286)
+  }else{
+    box(59,135,1160,77,17,'#d6f2df')
+    type(t('✓   Project created','✓   项目已创建'),86,185,29,650,'#16654b')
+    type(name,59,308,53,700)
+    type(t('3 tasks  /  Board view','3 个任务  /  看板视图'),63,362,28,400,soft)
+    const columns=[t('To do','待办'),t('In progress','进行中'),t('Done','已完成')]
+    const tasks=[t('Write release notes','撰写发布说明'),t('Design the banner','设计宣传图'),t('Set launch date','确定发布日期')]
+    columns.forEach((title,i)=>{
+      const x=60+397*i
+      box(x,419,365,292,23,'#e8eeeb')
+      box(x+23,456,15,15,8,['#aa84e4','#ff9652','#32a57c'][i])
+      type(title,x+54,474,29,650)
+      box(x+16,506,333,184,15,white)
+      type(tasks[i],x+34,568,27,600)
+      face(x+35,607,['J','L','A'][i],['#c5e8dd','#e7dafa','#ffddad'][i])
+    })
+  }
+}
+
+function projectExample(chinese, create=()=>document.createElement('canvas')){
+  const tr=(en,zh)=>chinese?zh:en
+  const rows=[
+    [1127,190,tr('Start a project','新建项目'),tr('New project','新建项目'),tr('Click the purple dot on New project.','点击「新建项目」上的紫色圆点。')],
+    [371,650,tr('Choose a template','选择模板'),tr('Use template','使用模板'),tr('Pick Product launch to start with a task list.','选择「产品发布」模板，带入任务清单。')],
+    [1101,640,tr('Confirm the details','确认项目信息'),tr('Create project','创建项目'),tr('The name is filled in. See what the team board will look like.','已填好项目名称。点击「创建项目」查看看板效果。')],
+    [0,0,tr('Your board is ready','查看项目看板'),'',tr('This is the final screenshot. No project was created.','演示到此结束。这是结果截图，没有创建真实项目。')]
+  ]
+  return {format:'reelstep/1',title:tr('How to create a project','如何创建项目'),color:'#7452ed',
+    scenes:rows.map(([x,y,title,label,note],i)=>{
+      const canvas=create()
+      projectShot(canvas,i,chinese)
+      return {id:'project'+i,title,note,image:canvas.toDataURL('image/jpeg',.94),masks:[],
+        pins:label?[{x:x/1280,y:y/800,label,to:'next'}]:[]}
     })}
 }
 
@@ -993,6 +1198,7 @@ async function renderGif(project,progress=()=>{},width=800,hold=180) {
 
 
 
+
 const $ = id => document.getElementById(id)
 const paths={
   undo:'M9 4 3 10l6 6M3 10h10q8 0 8 9',redo:'m15 4 6 6-6 6M21 10H11q-8 0-8 9',
@@ -1053,12 +1259,14 @@ function translate(){
     n.title=t(en,cn)
     n.setAttribute('aria-label',n.title)
   }
+  document.title=t('Reelstep · Make a clickable walkthrough','Reelstep · 制作可点击的操作教程')
+  $('liveExample').title=t('Example walkthrough','可点击的示例教程')
   $('language').textContent=t('中文','EN')
   $('seek').setAttribute('aria-label',t('Video time','视频时间'))
 }
 for(const n of document.querySelectorAll('[data-ico]')) n.prepend(icon(n.dataset.ico))
 for(const b of document.querySelectorAll('.close')) b.onclick=()=>b.closest('dialog').close()
-let project=sample(zh), at=0, active=0, mode='select', dirty=false, example=true
+let project=projectExample(zh), at=0, active=0, mode='select', dirty=false, example='project'
 const scene=()=>project.scenes[at]
 const currentPin=()=>scene().pins[active]
 const sceneName=(s,i)=>s.title || t('Scene ','步骤 ')+(i+1)
@@ -1105,7 +1313,8 @@ $('redo').onclick=()=>restore(future,past)
 $('language').onclick=()=>{
   zh=!zh
   translate()
-  if(example)project=sample(zh)
+  if(example)project=example==='drift'?sample(zh):projectExample(zh)
+  if(onStart()) showStart()
   render()
 }
 function go(i,pin=0){
@@ -1127,7 +1336,7 @@ function changeMode(next){
   }
   $('tip').textContent=mode==='mask'?t('Drag a rectangle over private details.','拖动框选需要遮挡的内容。'):
     mode==='pin'||!currentPin()?t('Click anywhere on the image to add a hotspot.','在画面上单击，添加点击点。'):
-    t('Drag the hotspot or click the image to move it.','拖动点击点，或单击画面更改它的位置。')
+    t('Drag the dot onto a button. Choose Preview to try the click.','把圆点拖到按钮上。想试试点击效果，请点右上角「预览」。')
 }
 for(const key of ['select','pin','mask']) $(key).onclick=()=>changeMode(mode===key?'select':key)
 $('addpin').onclick=()=>changeMode('pin')
@@ -1294,9 +1503,30 @@ $('overlay').onpointerup=e=>{
     }
   })
 }
+// The start screen plays a separate example. It never modifies an open draft.
+const onStart=()=>document.body.classList.contains('starting')
+function showStart(){
+  document.body.classList.add('starting')
+  const exampleDoc=example==='project'?project:projectExample(zh)
+  $('liveExample').srcdoc=makePlayer(exampleDoc,zh)
+  $('editExample').textContent=example==='project'&&!dirty?
+    t('Edit this example','编辑这个示例'):t('Return to editor','返回编辑器')
+  window.scrollTo(0,0)
+}
+function enterEditor(){
+  if(!onStart())return
+  document.body.classList.remove('starting')
+  $('liveExample').removeAttribute('srcdoc')
+  window.scrollTo(0,0)
+  layout()
+}
+$('home').onclick=showStart
+$('newTour').onclick=()=>importDialog(false)
+$('editExample').onclick=enterEditor
 $('help').onclick=()=>$('guide').showModal()
 translate()
 render()
+showStart()
 
 // File operations share a progress dialog. Commit changes only when every
 // source decoded, so a bad file or cancellation cannot leave half a tour.
@@ -1336,6 +1566,7 @@ async function readPicture(file){
 }
 function importDialog(append=false){
   $('append').checked=append
+  $('append').parentElement.hidden=onStart()&&!!example
   $('importBox').showModal()
 }
 $('add').onclick=()=>importDialog(true)
@@ -1362,11 +1593,16 @@ function openProject(doc,isExample=false){
   edit(()=>{project=doc;at=active=0})
   example=isExample
   dirty=!isExample
+  enterEditor()
   $('film').scrollTop=0
 }
 $('sample').onclick=()=>{
   $('importBox').close()
-  openProject(sample(zh),true)
+  openProject(projectExample(zh),'project')
+}
+$('music').onclick=()=>{
+  $('importBox').close()
+  openProject(sample(zh),'drift')
 }
 
 async function addImages(images,append){
@@ -1385,6 +1621,7 @@ async function addImages(images,append){
     at=offset
     active=0
   })
+  enterEditor()
   go(offset)
   toast(t('Review the suggested hotspots. Edit titles on the right.','请核对点击点并补充说明。'))
 }
@@ -1559,11 +1796,11 @@ function saveBlob(blob,ext){
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-$('theater').onclose=()=>document.querySelector('iframe').removeAttribute('srcdoc')
+$('theater').onclose=()=>$('previewFrame').removeAttribute('srcdoc')
 $('preview').onclick=()=>task(t('Preparing preview…','正在生成预览…'),async()=>{
   const clean=await flatten(project)
   progress(1)
-  document.querySelector('iframe').srcdoc=makePlayer(clean,zh)
+  $('previewFrame').srcdoc=makePlayer(clean,zh)
   $('theater').showModal()
 })
 $('export').onclick=()=>$('exportBox').showModal()
@@ -1587,7 +1824,7 @@ for(const id of ['html','gif','save'])$(id).onclick=()=>{
 
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
 window.addEventListener('keydown',e=>{
-  if(document.querySelector('dialog[open]')||e.isComposing||gesture)return
+  if(onStart()||document.querySelector('dialog[open]')||e.isComposing||gesture)return
   const key=e.key.toLowerCase()
   if((e.metaKey||e.ctrlKey)&&key==='s'){e.preventDefault();$('save').click();return}
   if(e.target.matches('input,textarea,select'))return
@@ -1599,7 +1836,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('paste',e=>{
   if(e.target.matches('input,textarea')||document.querySelector('dialog[open]'))return
   const images=Array.from(e.clipboardData.files).filter(isImage)
-  if(images.length){e.preventDefault();acceptFiles(images,!example)}
+  if(images.length){e.preventDefault();acceptFiles(images,!example&&!onStart())}
 })
 window.addEventListener('dragover',e=>{
   if(!e.dataTransfer.types.includes('Files'))return
@@ -1612,7 +1849,7 @@ window.addEventListener('drop',e=>{
   e.preventDefault()
   $('dropZone').hidden=true
   if(document.querySelector('dialog[open]')&&!$('importBox').open)return
-  acceptFiles(Array.from(e.dataTransfer.files),$('importBox').open?$('append').checked:!example)
+  acceptFiles(Array.from(e.dataTransfer.files),$('importBox').open?$('append').checked:!example&&!onStart())
 })
 
 })();</script>
