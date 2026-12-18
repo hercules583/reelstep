@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; script-src 'unsafe-inline'; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Reelstep — Interactive demo studio</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header class="top">
+  <div class="identity"><svg viewBox="0 0 36 36" width="34" height="34" fill="none"><rect width="36" height="36" rx="10" fill="#6c49ea"/><path d="M8 9H21L28 16H15Z" fill="white"/><path d="M8 18H21L28 25H15Z" fill="#c6bbff"/><path d="M21 18H28V25Z" fill="white"/></svg>Reelstep</div>
+  <span class="line"></span>
+  <input id="project" maxlength="80" aria-label="Project title" data-tip="Rename project|修改项目名称" spellcheck="false">
+  <div class="actions">
+    <button class="flat" id="language">中文</button>
+    <button class="flat" id="undo" data-ico="undo" data-tip="Undo (Ctrl / ⌘ Z)|撤销（Ctrl / ⌘ Z）"></button>
+    <button class="flat" id="redo" data-ico="redo" data-tip="Redo|重做"></button>
+    <span class="line"></span>
+    <button id="save" class="flat" data-ico="save" data-tip="Save an editable project|保存可编辑工程"><span data-zh="保存">Save</span></button>
+    <button id="preview" data-ico="play" data-tip="Preview demo|预览演示"><span data-zh="预览">Preview</span></button>
+    <button id="export" class="primary" data-ico="send" data-tip="Export|导出"><span data-zh="导出">Export</span></button>
+  </div>
+</header>
+<div class="workspace">
+  <aside id="rail">
+    <div class="railTop"><strong data-zh="步骤">Scenes</strong><span id="total"></span><button id="add" class="mini flat" data-ico="plus" data-tip="Append scenes|追加步骤"></button></div>
+    <div id="film"></div>
+    <div class="railBottom"><button id="start" data-ico="upload"><span data-zh="导入素材">Import media</span></button></div>
+  </aside>
+  <main>
+    <div id="tools">
+      <div class="group">
+        <button id="select" data-ico="cursor" data-tip="Select and move|选择和移动"><span data-zh="选择">Select</span></button>
+        <button id="pin" data-ico="target" data-tip="Add a hotspot|添加点击点"><span data-zh="点击点">Hotspot</span></button>
+        <button id="mask" data-ico="mask" data-tip="Draw a solid mask|绘制遮挡区域"><span data-zh="遮挡">Redact</span></button>
+      </div>
+      <button id="swap" class="mini" data-ico="image" data-tip="Replace image|替换图片"></button>
+      <button id="help" class="mini" data-ico="help" data-tip="Quick guide|使用帮助"></button>
+    </div>
+    <div id="desk"><div id="sheet"><img id="shot" draggable="false" alt=""><div id="overlay"></div></div></div>
+    <div id="tip"></div>
+    <div id="scrub">
+      <button class="flat mini" id="before" data-ico="left" data-tip="Previous scene|上一步"></button>
+      <span id="position"></span>
+      <button class="flat mini" id="after" data-ico="right" data-tip="Next scene|下一步"></button>
+      <span class="line"></span>
+      <button class="flat mini" id="up" data-ico="up" data-tip="Move earlier|往前移动"></button>
+      <button class="flat mini" id="down" data-ico="down" data-tip="Move later|往后移动"></button>
+      <button class="flat mini" id="clone" data-ico="copy" data-tip="Duplicate scene|复制步骤"></button>
+      <button class="flat mini" id="delete" data-ico="trash" data-tip="Remove scene|删除步骤"></button>
+    </div>
+  </main>
+  <aside id="inspector">
+    <section>
+      <div class="heading"><strong data-zh="步骤说明">Scene details</strong><span class="kicker" id="sceneNo"></span></div>
+      <label><span data-zh="标题">Title</span><input id="title" maxlength="80"></label>
+      <label><span data-zh="说明">Caption</span><textarea id="caption" maxlength="240" rows="3"></textarea></label>
+    </section>
+    <section>
+      <div class="heading"><strong data-zh="点击交互">Hotspots</strong><button class="mini flat" id="addpin" data-ico="plus" data-tip="Add hotspot|添加点击点"></button></div>
+      <div id="tabs"></div>
+      <div id="pfields">
+        <label><span data-zh="提示文字">Button label</span><input id="label" maxlength="72"></label>
+        <label><span data-zh="点击后跳转至">On click, go to</span><select id="dest"></select></label>
+        <button class="textbtn" id="remove" data-ico="trash"><span data-zh="移除点击点">Remove hotspot</span></button>
+      </div>
+      <p id="noPins" data-zh="在画面上添加点击点，指定下一步。">Place a hotspot on the image to create a path.</p>
+    </section>
+    <section>
+      <div class="heading"><strong data-zh="主题色">Accent color</strong></div>
+      <div id="swatches"></div>
+    </section>
+    <div class="local"><i data-ico="lock"></i><span data-zh="仅在本机处理">On this device only</span></div>
+  </aside>
+</div>
+<input hidden id="files" multiple type="file" accept="image/png,image/jpeg,image/webp,video/*,.json,.html">
+<input hidden id="replaceFile" type="file" accept="image/png,image/jpeg,image/webp">
+<dialog id="importBox">
+  <div class="head"><h2 data-zh="导入素材">Import media</h2><button class="mini flat close" data-ico="x"></button></div>
+  <button id="browse" class="drop" data-ico="upload"><strong data-zh="拖入录屏或截图，或点击选择">Drop a recording or screenshots, or click to browse</strong>
+    <small data-zh="MP4、WebM、PNG、JPG、WebP 或 Reelstep HTML / JSON">MP4, WebM, PNG, JPG, WebP or Reelstep HTML / JSON</small></button>
+  <label class="check"><input type="checkbox" id="append"><span data-zh="追加到当前项目末尾">Append to this project</span></label>
+  <p data-zh="建议用短录屏，在重要操作后稍作停顿。每个项目最多 40 个步骤。可重新编辑导出的 HTML 或 JSON，原项目可撤销恢复。">Pause briefly after key actions. Up to 40 scenes per project. Reopen an exported HTML or JSON to edit it. You can undo the replacement.</p>
+  <div class="row"><button id="sample" class="flat" data-zh="恢复示例">Load example</button><button id="record" data-ico="record"><span data-zh="录制屏幕">Record screen</span></button></div>
+</dialog>
+<dialog id="review">
+  <div class="head"><h2 data-zh="检查关键帧">Review keyframes</h2><button class="mini flat close" data-ico="x"></button></div>
+  <div class="reviewBody">
+    <div id="movie"></div>
+    <div class="row timeline"><span id="time"></span><input type="range" id="seek" aria-label="Video time" min="0" step=".01"><button id="keep" data-ico="plus"><span data-zh="选取此帧">Add frame</span></button></div>
+    <div class="row"><label class="inline"><span data-zh="自动分步">Auto-detect</span>
+      <select id="sensitivity"><option value=".08" data-zh="更少">Fewer</option><option value=".026" selected data-zh="标准">Balanced</option><option value=".006" data-zh="更多">More</option></select></label>
+      <button id="scan" class="flat" data-zh="重新识别">Rescan</button>
+      <button id="clear" class="flat" data-zh="清空选帧">Clear all</button>
+    </div>
+    <div id="frames"></div>
+    <div class="row"><p data-zh="点击缩略图定位，用 × 移除。请在编辑器里核对建议点击点。">Click a frame to seek. Remove with ×. Check the suggested hotspots in the editor.</p><button id="apply" class="primary"></button></div>
+  </div>
+</dialog>
+<dialog id="exportBox">
+  <div class="head"><h2 data-zh="导出演示">Export demo</h2><button class="mini flat close" data-ico="x"></button></div>
+  <button class="option" id="html" data-ico="file"><div><strong data-zh="交互式 HTML">Interactive HTML</strong><small data-zh="单个离线文件，保留交互和分支。重新导入即可编辑。">One offline file. Click to play, reimport to edit.</small></div></button>
+  <button class="option" id="gif" data-ico="film"><div><strong data-zh="GIF 动图">Animated GIF</strong><small data-zh="按步骤顺序播放，展示每步的第一个点击点。">All scenes in order, with the first hotspot highlighted.</small></div></button>
+  <div class="row"><label class="inline"><span data-zh="GIF 宽度">GIF width</span><select id="width"><option>560</option><option selected>800</option><option>1080</option></select></label>
+  <label class="inline"><span data-zh="停留">Hold</span><select id="duration"><option value="115">1.2 s</option><option value="180" selected>1.8 s</option><option value="320">3.2 s</option></select></label></div>
+  <p data-zh="请先检查所有画面。导出与保存都会把遮挡写入图片，移除视频、音频和编辑历史。">Review every frame first. Exports and saved projects bake in solid masks and omit the source video, audio and edit history.</p>
+</dialog>
+<dialog id="guide">
+  <div class="head"><h2 data-zh="一分钟上手">Make a tour in a minute</h2><button class="mini flat close" data-ico="x"></button></div>
+  <ol><li data-zh="先点「预览」试玩示例。拖入录屏、粘贴截图，或用「导入素材」开始自己的演示。">Preview the example. Drop a video, paste a screenshot or choose Import media to start your tour.</li>
+  <li data-zh="自动分步根据画面差异选帧，不会读取真实鼠标事件。拖动或点击画面移动点击点，添加多个点击点制作分支。">Frame detection estimates visual changes, not mouse events. Move a hotspot by clicking the image or dragging it. Add more to create branches.</li>
+  <li data-zh="选择「遮挡」再框选隐私区域。点击遮挡块上的 × 可移除。保存后遮挡永久写入文件。">Select Redact and drag over sensitive areas. Remove a mask using ×. Masks become permanent in downloaded files.</li>
+  <li data-zh="左右键切换，Ctrl / ⌘ Z 撤销。保存工程供下次编辑。关闭页面前请保存，本工具不自动存储。">Navigate with ← → and undo with Ctrl / ⌘ Z. Save a project before closing. Your work only lives in this tab.</li></ol>
+</dialog>
+<dialog id="busy"><strong id="status"></strong><progress id="progress" max="1"></progress><button id="cancel" data-zh="取消">Cancel</button></dialog>
+<dialog id="theater"><div class="head"><strong data-zh="演示预览">Demo preview</strong><button class="close" data-ico="x"><span data-zh="退出预览">Exit preview</span></button></div><iframe title="Reelstep" sandbox="allow-scripts"></iframe></dialog>
+<div id="toast" aria-live="polite" role="status" hidden></div>
+<div id="dropZone" hidden data-zh="松开以导入素材">Drop to import</div>
+<script>/* APP */</script>
+</body></html>

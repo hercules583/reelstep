@@ -1,0 +1,1617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; script-src 'unsafe-inline'; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Reelstep — Interactive demo studio</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#24242e;--muted:#747580;--edge:#e6e6eb;--accent:#6845e3;--light:#f1edff;--hover:#f5f5f8;--color:#7452ed}
+body{margin:0;background:white;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,input,textarea,select{color:inherit;font:inherit}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:white;border:1px solid #dadbe2;padding:9px 14px;font-size:13px;line-height:18px;border-radius:9px;font-weight:550;white-space:nowrap;box-shadow:0 1px 2px #22223208;transition:background .14s,border-color .14s}
+button:enabled:hover{background:var(--hover);border-color:#d1cfda}
+button:enabled:active{transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.35}
+:focus-visible{outline:3px solid #a38cff;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+button.flat,.textbtn,.group button{border:0;background:transparent;box-shadow:none}
+.flat{padding:9px;color:#53535f}
+button.mini{width:33px;height:33px;padding:0;flex:none}
+.primary,.primary:enabled:hover{background:var(--accent);color:white;border-color:transparent;box-shadow:0 2px 4px #5030c624}
+.primary:enabled:hover{background:#5733cf}
+.textbtn{padding:6px 0;color:var(--muted);font-size:12px;margin-top:10px}
+.textbtn:hover{color:#af3b4f;background:transparent!important}
+.line{height:22px;width:1px;background:var(--edge);margin:0 5px;flex-shrink:0}
+input:not([type=checkbox],[type=range]),select,textarea{padding:10px 11px;background:#fff;border-radius:8px;border:1px solid #dedee6;width:100%;font-size:14px;min-width:0;line-height:1.45;display:block;outline:none}
+textarea{resize:vertical;min-height:78px;max-height:25vh}
+select{padding-right:20px;text-overflow:ellipsis}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px #7452ed14}
+input[type=range],input[type=checkbox],progress{accent-color:var(--accent)}
+.top,.identity,.actions,.railTop,.heading,#tools,.group,#scrub,#swatches,.local,.head,.row,.check,.inline,.timeline,#tabs,.frame button{display:flex;align-items:center}
+.top{height:70px;padding:0 23px;gap:16px;border-bottom:1px solid var(--edge)}
+.identity{font-size:22px;letter-spacing:-1px;font-weight:740;gap:9px}
+input#project{flex:1;font-size:15px;font-weight:550;border-color:transparent;background:transparent;padding:7px 8px;text-overflow:ellipsis}
+#project:hover{background:var(--hover)}
+.actions{gap:8px;margin-left:auto}
+#language{font-weight:600}
+#preview{margin-left:6px}
+.workspace{display:grid;grid-template-columns:clamp(192px,16.2vw,270px) minmax(0,1fr) clamp(268px,21vw,340px);height:calc(100vh - 70px);height:calc(100dvh - 70px)}
+#rail,#inspector,main{display:flex;flex-direction:column;min-height:0;min-width:0}
+#rail{border-right:1px solid var(--edge)}
+.railTop{gap:9px;padding:16px 17px 12px 21px}
+#total,.kicker{font-size:12px;font-weight:600;color:var(--muted);background:var(--hover);padding:2px 8px;border-radius:6px}
+#add{margin-left:auto}
+#film{flex:1;overflow:auto;padding:2px 15px 12px;scrollbar-width:thin}
+.scene{display:block;text-align:left;white-space:normal;border:1.5px solid transparent;box-shadow:none;padding:7px;width:100%;border-radius:11px;margin-bottom:9px}
+.scene.selected,.scene.selected:enabled:hover{background:#f1eeff;border-color:#8066ee;color:#5a3ec1}
+.scene.over{box-shadow:0 -4px var(--accent)}
+.thumb{position:relative;aspect-ratio:1.7;overflow:hidden;border-radius:6px;background:#eeeeF3;box-shadow:inset 0 0 0 1px #2021320c}
+.thumb img{object-fit:contain;width:100%;height:100%;display:block;pointer-events:none}
+.thumb b{display:block;position:absolute;left:6px;top:6px;color:#fff;background:#161626bf;padding:2px 6px;border-radius:5px;font-size:11px;line-height:16px;font-weight:600}
+.thumb img.wide{object-fit:cover}
+.sceneName{margin:7px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.railBottom{padding:16px;border-top:1px solid var(--edge)}
+.railBottom button{width:100%;color:#5939d0;border-color:#d8cdfd;background:#f7f5ff}
+main{background-color:#f5f5f8;background-image:radial-gradient(#dedee6 .72px,transparent .9px);background-size:14px 14px;padding:0 clamp(16px,2.65vw,56px);align-items:center;justify-content:center;overflow:hidden}
+#tools{gap:9px;margin:24px 0}
+.group,.mini:not(.flat),#scrub{padding:4px;border-radius:11px;background:white;box-shadow:0 2px 6px #23243a09;border:1px solid var(--edge);gap:2px}
+.group button{color:#525462;padding:9px 12px;border-radius:7px}
+.group button.active,.group button.active:enabled:hover,#tabs button.active{color:#6240d1;background:var(--light)}
+#tools>.mini{width:43px;height:43px;color:#5e5f6c}
+#desk{flex:1;min-height:0;display:grid;place-items:center;width:100%;position:relative}
+#sheet{width:0;height:0;position:absolute;border-radius:12px;box-shadow:0 2px 5px #1311241a,0 17px 40px -12px #19152b38;background:white}
+#shot,#overlay{position:absolute;width:100%;height:100%;inset:0;display:block;border-radius:inherit;user-select:none}
+#overlay{touch-action:none;cursor:crosshair}
+#overlay.select{cursor:pointer}
+.pin{position:absolute;display:grid;place-items:center;margin:-14px 0 0 -14px;z-index:2;padding:0;width:28px;height:28px;border-radius:50%;color:#fff;border:3px solid white;cursor:grab;background:var(--color)!important;font-size:12px;font-weight:700;box-shadow:0 0 0 6px color-mix(in srgb,var(--color) 35%,transparent),0 1px 6px #15112155}
+.pin.pick{outline:1.5px dashed #fff;outline-offset:7px;z-index:3}
+.pin span{position:absolute;pointer-events:none;top:38px;left:-6px;background:var(--color);white-space:normal;overflow-wrap:anywhere;width:max-content;max-width:min(165px,25vw);padding:9px 13px;border-radius:9px;box-shadow:0 5px 14px #20213326;font-weight:550;font-size:13px}
+.pin.left span{right:-6px;left:auto}.pin.above span{top:auto;bottom:38px}
+#overlay:not(.select) .pin,#overlay:not(.select) .mask{pointer-events:none}
+.mask{position:absolute;background:#20222e;display:flex;align-items:center;justify-content:center;z-index:1;border-radius:0;padding:0;border:0;box-shadow:none}
+.mask:hover{background:#20222e!important}
+.mask svg{color:#fff;opacity:0;background:#343440;border-radius:50%;padding:2px}
+.mask:is(:focus,:hover) svg{opacity:1}
+#tip{margin:17px 0;color:#656575;text-align:center;font-size:13px;line-height:1.5}
+#scrub{margin:0 0 23px;padding:4px 8px}
+#position{min-width:74px;font-size:13px;font-variant-numeric:tabular-nums;font-weight:600;text-align:center}
+#delete:hover{color:#ac334c}
+#inspector{border-left:1px solid var(--edge);overflow:auto;scrollbar-width:thin}
+section{padding:22px 21px;border-bottom:1px solid var(--edge)}
+strong{font-size:15px;font-weight:650;letter-spacing:-.25px}
+.heading,.head,.row{justify-content:space-between;gap:10px}
+.heading{min-height:29px}
+label{display:block;margin-top:14px}
+label>span{display:block;color:#5f606c;font-weight:500;font-size:13px;margin-bottom:6px}
+label.inline{display:flex;align-items:center;gap:9px;margin:0;white-space:nowrap}
+label.inline span,.check span{margin:0}
+.inline select{padding:7px 9px}
+#tabs{gap:5px;flex-wrap:wrap;margin:11px 0 2px}
+#tabs button{width:27px;height:27px;padding:0;border-radius:7px}
+#tabs button.active{border-color:#a493e9}
+#swatches{gap:12px;padding:16px 3px 3px}
+.swatch{width:25px;height:25px;border-radius:100%;border:0;padding:0;box-shadow:inset 0 0 0 1px #0000000c}
+.swatch[aria-pressed=true]{outline:2px solid currentColor;outline-offset:3px}
+.local{margin-top:auto;justify-content:center;gap:6px;font-size:12px;color:#787986;padding:21px 0}
+.local svg{width:14px}
+dialog{border:1px solid var(--edge);color:var(--ink);border-radius:18px;padding:24px;width:min(90vw,505px);box-shadow:0 38px 120px #14162a35;max-height:92dvh}
+dialog::backdrop{background:#14142763;backdrop-filter:blur(4px)}
+dialog .head{margin-bottom:20px}
+h2{font-size:20px;letter-spacing:-.5px;margin:0}
+.drop{flex-direction:column;white-space:normal;background:#f6f5ff;border:1.5px dashed #b4a3ee;color:#5636c6;width:100%;min-height:172px;padding:22px;gap:11px}
+.drop>svg{width:29px;height:29px}
+p,small,li{font-size:13px;color:#656573;line-height:1.55;font-weight:400}
+p{margin:14px 0 0}
+.check{gap:8px;margin:18px 0 0}
+.check span{color:var(--ink)}
+.check input{width:16px;height:16px}
+.row{margin-top:18px}
+.option{width:100%;justify-content:flex-start;gap:16px;padding:19px 15px;text-align:left;white-space:normal;margin-top:10px}
+.option svg{width:26px;height:26px;color:var(--accent)}
+.option strong,.option small{display:block}
+.option small{margin-top:5px}
+li{margin:13px 0;font-size:14px}ol{margin:0;padding-left:22px}
+#review{width:min(94vw,800px)}
+#movie{background:#131323;border-radius:8px;overflow:hidden}
+video{width:100%;display:block;height:35vh}
+#time{font:13px monospace}#seek{min-width:0;flex:1}
+#frames{display:flex;overflow-x:auto;gap:10px;padding:8px 1px;margin-top:8px;min-height:90px}
+.frame{display:flex;position:relative;flex:none;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+.frame button{padding:0;overflow:hidden}
+.frame img{width:104px;height:60px;object-fit:contain;background:#211f31}
+.frame button:last-child{position:absolute;top:2px;right:2px;border-radius:50%;width:21px;height:21px;background:#222230dc;color:white;border:none}
+#review .row p{margin:0}
+#busy{width:340px;text-align:center}
+progress{margin:18px 0;display:block;width:100%;height:9px}
+#theater{padding:0;overflow:hidden;width:96vw;height:94dvh;max-height:94dvh}
+#theater .head{height:56px;padding:10px 20px;background:#20212c;color:white;margin:0}
+#theater .head button{color:#272736;padding:7px 12px}
+iframe{border:0;display:block;width:100%;height:calc(100% - 56px)}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:10;border-radius:10px;background:#252435;color:#fff;padding:12px 19px;font-size:14px;text-align:center;max-width:92vw;width:max-content}
+#dropZone{position:fixed;inset:10px;background:#f3f1fff2;color:var(--accent);border:3px dashed #ad98ee;display:grid;place-items:center;font-size:22px;font-weight:650;z-index:40;pointer-events:none;border-radius:18px}
+@media(max-height:790px){section{padding:15px 18px}label{margin-top:10px}#tools{margin:15px 0}#tip{margin:12px 0}#scrub{margin-bottom:15px}.railTop{padding-block:9px}textarea{min-height:64px}.local{padding:14px 0}}
+@media(max-width:1080px){.workspace{grid-template-columns:165px minmax(0,1fr) 250px}.top{gap:9px;padding:0 14px}#save span{display:none}.group button{padding:9px}.actions{gap:4px}#film{padding-inline:8px}section{padding-inline:16px}#swatches{gap:10px}}
+@media(max-width:900px){.group button span{display:none}.group button{padding-inline:12px}.workspace{grid-template-columns:145px minmax(0,1fr) 225px}#swatches{gap:7px}.swatch{width:23px;height:23px}.railBottom{padding:11px 5px}.railBottom button{font-size:12px;padding:9px}.top{gap:5px}.identity{font-size:19px}#tip{font-size:12px}.actions .line{display:none}#scrub{gap:0;padding:4px}#position{min-width:53px}}
+@media(max-width:760px){
+.top{height:auto;min-height:60px;padding:11px 12px;flex-wrap:wrap;gap:5px}.top>.line{display:none}.actions{gap:2px}.actions button{padding:8px}#preview span,#export span{display:none}.identity{margin-right:auto;font-size:18px;gap:6px}.identity svg{width:28px;height:28px}
+input#project{order:3;flex-basis:100%;font-size:14px;padding:4px 1px}
+.workspace{display:flex;flex-direction:column;height:auto}main{order:-1;padding:0 15px}#desk{flex:none;height:min(60vw,50vh)}#tools{margin:12px 0}#scrub{margin-bottom:12px}#tip{font-size:12px;margin:10px 0}
+#rail{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--edge);border-right:0}.railTop{padding:9px 12px}.railBottom{padding:8px 13px;border:0}.railBottom button{padding:6px 12px}
+#film{display:flex;grid-column:1/-1;grid-row:2;gap:5px;overflow-x:auto;padding:0 10px 8px}.scene{width:123px;margin:0;flex:none;padding:5px}.sceneName{font-size:12px;margin-top:4px}
+#inspector{border-left:0}section{padding:14px 18px}textarea{height:66px}#swatches{gap:14px}
+dialog{padding:16px}.row{flex-wrap:wrap;gap:8px}.timeline{flex-wrap:nowrap}#movie video{height:25vh}.row p{flex:1;min-width:120px}.pin{margin:-11px 0 0 -11px;width:22px;height:22px;border-width:2px}.pin span{font-size:11px;padding:5px 7px;top:31px}.pin.above span{bottom:31px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="identity"><svg viewBox="0 0 36 36" width="34" height="34" fill="none"><rect width="36" height="36" rx="10" fill="#6c49ea"/><path d="M8 9H21L28 16H15Z" fill="white"/><path d="M8 18H21L28 25H15Z" fill="#c6bbff"/><path d="M21 18H28V25Z" fill="white"/></svg>Reelstep</div>
+  <span class="line"></span>
+  <input id="project" maxlength="80" aria-label="Project title" data-tip="Rename project|修改项目名称" spellcheck="false">
+  <div class="actions">
+    <button class="flat" id="language">中文</button>
+    <button class="flat" id="undo" data-ico="undo" data-tip="Undo (Ctrl / ⌘ Z)|撤销（Ctrl / ⌘ Z）"></button>
+    <button class="flat" id="redo" data-ico="redo" data-tip="Redo|重做"></button>
+    <span class="line"></span>
+    <button id="save" class="flat" data-ico="save" data-tip="Save an editable project|保存可编辑工程"><span data-zh="保存">Save</span></button>
+    <button id="preview" data-ico="play" data-tip="Preview demo|预览演示"><span data-zh="预览">Preview</span></button>
+    <button id="export" class="primary" data-ico="send" data-tip="Export|导出"><span data-zh="导出">Export</span></button>
+  </div>
+</header>
+<div class="workspace">
+  <aside id="rail">
+    <div class="railTop"><strong data-zh="步骤">Scenes</strong><span id="total"></span><button id="add" class="mini flat" data-ico="plus" data-tip="Append scenes|追加步骤"></button></div>
+    <div id="film"></div>
+    <div class="railBottom"><button id="start" data-ico="upload"><span data-zh="导入素材">Import media</span></button></div>
+  </aside>
+  <main>
+    <div id="tools">
+      <div class="group">
+        <button id="select" data-ico="cursor" data-tip="Select and move|选择和移动"><span data-zh="选择">Select</span></button>
+        <button id="pin" data-ico="target" data-tip="Add a hotspot|添加点击点"><span data-zh="点击点">Hotspot</span></button>
+        <button id="mask" data-ico="mask" data-tip="Draw a solid mask|绘制遮挡区域"><span data-zh="遮挡">Redact</span></button>
+      </div>
+      <button id="swap" class="mini" data-ico="image" data-tip="Replace image|替换图片"></button>
+      <button id="help" class="mini" data-ico="help" data-tip="Quick guide|使用帮助"></button>
+    </div>
+    <div id="desk"><div id="sheet"><img id="shot" draggable="false" alt=""><div id="overlay"></div></div></div>
+    <div id="tip"></div>
+    <div id="scrub">
+      <button class="flat mini" id="before" data-ico="left" data-tip="Previous scene|上一步"></button>
+      <span id="position"></span>
+      <button class="flat mini" id="after" data-ico="right" data-tip="Next scene|下一步"></button>
+      <span class="line"></span>
+      <button class="flat mini" id="up" data-ico="up" data-tip="Move earlier|往前移动"></button>
+      <button class="flat mini" id="down" data-ico="down" data-tip="Move later|往后移动"></button>
+      <button class="flat mini" id="clone" data-ico="copy" data-tip="Duplicate scene|复制步骤"></button>
+      <button class="flat mini" id="delete" data-ico="trash" data-tip="Remove scene|删除步骤"></button>
+    </div>
+  </main>
+  <aside id="inspector">
+    <section>
+      <div class="heading"><strong data-zh="步骤说明">Scene details</strong><span class="kicker" id="sceneNo"></span></div>
+      <label><span data-zh="标题">Title</span><input id="title" maxlength="80"></label>
+      <label><span data-zh="说明">Caption</span><textarea id="caption" maxlength="240" rows="3"></textarea></label>
+    </section>
+    <section>
+      <div class="heading"><strong data-zh="点击交互">Hotspots</strong><button class="mini flat" id="addpin" data-ico="plus" data-tip="Add hotspot|添加点击点"></button></div>
+      <div id="tabs"></div>
+      <div id="pfields">
+        <label><span data-zh="提示文字">Button label</span><input id="label" maxlength="72"></label>
+        <label><span data-zh="点击后跳转至">On click, go to</span><select id="dest"></select></label>
+        <button class="textbtn" id="remove" data-ico="trash"><span data-zh="移除点击点">Remove hotspot</span></button>
+      </div>
+      <p id="noPins" data-zh="在画面上添加点击点，指定下一步。">Place a hotspot on the image to create a path.</p>
+    </section>
+    <section>
+      <div class="heading"><strong data-zh="主题色">Accent color</strong></div>
+      <div id="swatches"></div>
+    </section>
+    <div class="local"><i data-ico="lock"></i><span data-zh="仅在本机处理">On this device only</span></div>
+  </aside>
+</div>
+<input hidden id="files" multiple type="file" accept="image/png,image/jpeg,image/webp,video/*,.json,.html">
+<input hidden id="replaceFile" type="file" accept="image/png,image/jpeg,image/webp">
+<dialog id="importBox">
+  <div class="head"><h2 data-zh="导入素材">Import media</h2><button class="mini flat close" data-ico="x"></button></div>
+  <button id="browse" class="drop" data-ico="upload"><strong data-zh="拖入录屏或截图，或点击选择">Drop a recording or screenshots, or click to browse</strong>
+    <small data-zh="MP4、WebM、PNG、JPG、WebP 或 Reelstep HTML / JSON">MP4, WebM, PNG, JPG, WebP or Reelstep HTML / JSON</small></button>
+  <label class="check"><input type="checkbox" id="append"><span data-zh="追加到当前项目末尾">Append to this project</span></label>
+  <p data-zh="建议用短录屏，在重要操作后稍作停顿。每个项目最多 40 个步骤。可重新编辑导出的 HTML 或 JSON，原项目可撤销恢复。">Pause briefly after key actions. Up to 40 scenes per project. Reopen an exported HTML or JSON to edit it. You can undo the replacement.</p>
+  <div class="row"><button id="sample" class="flat" data-zh="恢复示例">Load example</button><button id="record" data-ico="record"><span data-zh="录制屏幕">Record screen</span></button></div>
+</dialog>
+<dialog id="review">
+  <div class="head"><h2 data-zh="检查关键帧">Review keyframes</h2><button class="mini flat close" data-ico="x"></button></div>
+  <div class="reviewBody">
+    <div id="movie"></div>
+    <div class="row timeline"><span id="time"></span><input type="range" id="seek" aria-label="Video time" min="0" step=".01"><button id="keep" data-ico="plus"><span data-zh="选取此帧">Add frame</span></button></div>
+    <div class="row"><label class="inline"><span data-zh="自动分步">Auto-detect</span>
+      <select id="sensitivity"><option value=".08" data-zh="更少">Fewer</option><option value=".026" selected data-zh="标准">Balanced</option><option value=".006" data-zh="更多">More</option></select></label>
+      <button id="scan" class="flat" data-zh="重新识别">Rescan</button>
+      <button id="clear" class="flat" data-zh="清空选帧">Clear all</button>
+    </div>
+    <div id="frames"></div>
+    <div class="row"><p data-zh="点击缩略图定位，用 × 移除。请在编辑器里核对建议点击点。">Click a frame to seek. Remove with ×. Check the suggested hotspots in the editor.</p><button id="apply" class="primary"></button></div>
+  </div>
+</dialog>
+<dialog id="exportBox">
+  <div class="head"><h2 data-zh="导出演示">Export demo</h2><button class="mini flat close" data-ico="x"></button></div>
+  <button class="option" id="html" data-ico="file"><div><strong data-zh="交互式 HTML">Interactive HTML</strong><small data-zh="单个离线文件，保留交互和分支。重新导入即可编辑。">One offline file. Click to play, reimport to edit.</small></div></button>
+  <button class="option" id="gif" data-ico="film"><div><strong data-zh="GIF 动图">Animated GIF</strong><small data-zh="按步骤顺序播放，展示每步的第一个点击点。">All scenes in order, with the first hotspot highlighted.</small></div></button>
+  <div class="row"><label class="inline"><span data-zh="GIF 宽度">GIF width</span><select id="width"><option>560</option><option selected>800</option><option>1080</option></select></label>
+  <label class="inline"><span data-zh="停留">Hold</span><select id="duration"><option value="115">1.2 s</option><option value="180" selected>1.8 s</option><option value="320">3.2 s</option></select></label></div>
+  <p data-zh="请先检查所有画面。导出与保存都会把遮挡写入图片，移除视频、音频和编辑历史。">Review every frame first. Exports and saved projects bake in solid masks and omit the source video, audio and edit history.</p>
+</dialog>
+<dialog id="guide">
+  <div class="head"><h2 data-zh="一分钟上手">Make a tour in a minute</h2><button class="mini flat close" data-ico="x"></button></div>
+  <ol><li data-zh="先点「预览」试玩示例。拖入录屏、粘贴截图，或用「导入素材」开始自己的演示。">Preview the example. Drop a video, paste a screenshot or choose Import media to start your tour.</li>
+  <li data-zh="自动分步根据画面差异选帧，不会读取真实鼠标事件。拖动或点击画面移动点击点，添加多个点击点制作分支。">Frame detection estimates visual changes, not mouse events. Move a hotspot by clicking the image or dragging it. Add more to create branches.</li>
+  <li data-zh="选择「遮挡」再框选隐私区域。点击遮挡块上的 × 可移除。保存后遮挡永久写入文件。">Select Redact and drag over sensitive areas. Remove a mask using ×. Masks become permanent in downloaded files.</li>
+  <li data-zh="左右键切换，Ctrl / ⌘ Z 撤销。保存工程供下次编辑。关闭页面前请保存，本工具不自动存储。">Navigate with ← → and undo with Ctrl / ⌘ Z. Save a project before closing. Your work only lives in this tab.</li></ol>
+</dialog>
+<dialog id="busy"><strong id="status"></strong><progress id="progress" max="1"></progress><button id="cancel" data-zh="取消">Cancel</button></dialog>
+<dialog id="theater"><div class="head"><strong data-zh="演示预览">Demo preview</strong><button class="close" data-ico="x"><span data-zh="退出预览">Exit preview</span></button></div><iframe title="Reelstep" sandbox="allow-scripts"></iframe></dialog>
+<div id="toast" aria-live="polite" role="status" hidden></div>
+<div id="dropZone" hidden data-zh="松开以导入素材">Drop to import</div>
+<script>'use strict';
+(() => {
+// core.mjs
+// Pure model, scene detection and safe serialization. No browser required.
+const LIMIT = 40
+const colors = ['#7452ed', '#1f8c77', '#db4d45', '#246adb', '#ce4379', '#242527']
+const clamp = (n, min = 0, max = 1) => Math.min(max, Math.max(min, n))
+const between = (n, lo, hi) => Number.isFinite(n) && n >= lo && n <= hi
+const pad = n => String(n).padStart(2, '0')
+const clock = t => Math.floor(t / 60) + ':' + pad(Math.floor(t % 60)) + '.' + Math.floor((t % 1) * 10)
+const nextIndex = (scenes, index, dest = 'next') => {
+  const target = scenes.findIndex(s => s.id === dest)
+  return target < 0 ? (index + 1) % scenes.length : target
+}
+function removeScene(project, at) {
+  if (project.scenes.length === 1) return
+  const [old] = project.scenes.splice(at, 1)
+  for (const s of project.scenes) for (const pin of s.pins) {
+    if (pin.to === old.id) pin.to = 'next'
+  }
+}
+function moveScene(scenes, from, to) {
+  if (from === to || from < 0 || to < 0 || from >= scenes.length || to >= scenes.length) return
+  scenes.splice(to, 0, ...scenes.splice(from, 1))
+}
+
+// Copy only fields we understand. A saved project contains flattened images, never markup.
+function parseProject(doc) {
+  const check = ok => { if (!ok) throw new Error('Invalid Reelstep project') }
+  const str = (s, len) => { check(typeof s === 'string' && s.length <= len); return s }
+  check(doc?.format === 'reelstep/1' && colors.includes(doc.color))
+  check(Array.isArray(doc.scenes) && between(doc.scenes.length, 1, LIMIT))
+  const ids = new Set(doc.scenes.map(s => s.id))
+  check(ids.size === doc.scenes.length)
+  const scenes = doc.scenes.map(s => {
+    check(typeof s.id === 'string' && /^[\w-]{1,60}$/.test(s.id) && s.id !== 'next')
+    check(typeof s.image === 'string' && s.image.length < 10000000 &&
+      /^data:image\/(png|jpeg);base64,[a-zA-Z0-9+/]+={0,2}$/.test(s.image))
+    check(Array.isArray(s.pins) && s.pins.length <= 8)
+    const pins = s.pins.map(p => {
+      check(between(p.x, 0, 1) && between(p.y, 0, 1))
+      check(p.to === 'next' || (ids.has(p.to) && p.to !== s.id))
+      return { x: p.x, y: p.y, to: p.to, label: str(p.label, 72) }
+    })
+    return {id: s.id, title: str(s.title, 80), note: str(s.note, 240), image: s.image, pins, masks: []}
+  })
+  return {format: doc.format, title: str(doc.title, 80), scenes, color: doc.color}
+}
+
+const safeJSON = obj => JSON.stringify(obj).replace(/[<>&\u2028\u2029]/g,
+  ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'))
+
+function fit(w, h, maxW, maxH, upscale = true) {
+  const factor = Math.min(maxW / w, maxH / h, upscale ? Infinity : 1)
+  return [Math.max(1, Math.round(w * factor)), Math.max(1, Math.round(h * factor))]
+}
+
+function rect(a, b) {
+  return {x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x-a.x), h: Math.abs(b.y-a.y)}
+}
+
+// Use a coarse RGB thumbnail. A changed pixel must clear a noise floor, so
+// codec shimmer or a blinking cursor doesn't become a new scene on its own.
+function compare(a, b, width) {
+  let count = 0, sx = 0, sy = 0
+  for (let i = 0; i < a.length; i += 4) {
+    const dist = Math.abs(a[i]-b[i]) + Math.abs(a[i+1]-b[i+1]) + Math.abs(a[i+2]-b[i+2])
+    if (dist < 60) continue
+    count++
+    sx += (i / 4) % width + 0.5
+    sy += Math.floor(i / 4 / width) + 0.5
+  }
+  return {ratio: count * 4 / a.length, x: count ? sx / count / width : .5,
+    y: count ? sy / count / (a.length / 4 / width) : .5}
+}
+
+// Prefer stable frames over mid-scroll frames. Collapse consecutive near-duplicates,
+// then rank transitions by magnitude if a long recording exceeds the review budget.
+function detect(samples, width, threshold = .026, budget = LIMIT) {
+  if (!samples.length) return []
+  const selected = []
+  const delta = (i, j) => compare(samples[i].rgba, samples[j].rgba, width)
+  const last = samples.length - 1
+  for (let i = 0; i <= last; i++) {
+    const quiet = i === last || delta(i, i + 1).ratio < Math.min(.014, threshold * .6)
+    if (!quiet && i !== 0) continue
+    const prev = selected.at(-1)
+    if (prev) {
+      const {ratio} = delta(prev.index, i)
+      if (ratio < threshold || (i !== last && samples[i].t - samples[prev.index].t < .45)) continue
+      selected.push({index: i, score: ratio})
+    } else selected.push({index: i, score: Infinity})
+  }
+  if (selected.length > budget) {
+    selected.at(-1).score = Infinity
+    selected.sort((a,b) => b.score - a.score).splice(budget)
+    selected.sort((a,b) => a.index - b.index)
+  }
+  return selected.map(({index}) => samples[index].t)
+}
+
+// A change centroid is only a suggestion. It is not a recorded pointer position.
+function suggest(a, b, width) {
+  const {ratio, x, y} = compare(a, b, width)
+  if (ratio > .55 || ratio < .001) return {x: .5, y: .5}
+  return {x: clamp(x, .03, .97), y: clamp(y, .03, .97)}
+}
+
+// Read data only. Never insert the input document into a DOM or execute its scripts.
+function readTour(text) {
+  const input = text.trimStart()
+  if (input.startsWith('{')) return parseProject(JSON.parse(input))
+  const tag = '<script type="application/json" id="tour">'
+  const offset = input.indexOf(tag)
+  const end = input.indexOf('<\/script>', offset + tag.length)
+  if (offset === -1 || end < 0) throw Error('Missing tour data')
+  const data = JSON.parse(input.slice(offset + tag.length, end))
+  return parseProject(data.project)
+}
+
+// sample.mjs
+// The fictional Drift app is painted locally. No sample images or fonts to fetch.
+function sampleArt(canvas, step, chinese = false) {
+  const t = (en, zh) => chinese ? zh : en
+  canvas.width = 1440
+  canvas.height = 900
+  const c = canvas.getContext('2d')
+  let seed = 42
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  function box(x,y,w,h,r,color) {
+    c.beginPath(); c.roundRect(x,y,w,h,r); c.fillStyle = color; c.fill()
+  }
+  function circle(x,y,r,color) {
+    c.fillStyle = color; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill()
+  }
+  function text(s,x,y,size,weight=500,color='#fff',align='left') {
+    c.fillStyle = color; c.font = weight+' '+size+'px "Arial", sans-serif'
+    c.textAlign = align; c.fillText(s,x,y)
+  }
+  function stroke(coords, color, width) {
+    c.strokeStyle=color; c.lineWidth=width; c.lineJoin='round'; c.lineCap='round'
+    c.beginPath()
+    coords.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y))
+    c.stroke()
+  }
+  function sky(theme) {
+    const fog = theme === 2
+    const shades = [
+      ['#514a94','#a571a9','#f78e79','#ffb56e','#ffe2ac'],
+      ['#1b2259','#444a93','#937fbf','#e9aac4','#ffdcc0'],
+      ['#0d3f55','#298080','#71a99e','#b9d3b9','#ffe5ae']
+    ][theme]
+    const g = c.createLinearGradient(0,0,0,570)
+    shades.forEach((s,i)=>g.addColorStop(i/4,s))
+    box(0,0,1440,900,0,g)
+    for(let i=0;i<170;i++) circle(random()*1440,random()*315,random()*1.8,'#fff9')
+    const halo = c.createRadialGradient(973,366,85,973,366,315)
+    halo.addColorStop(0,'#ffe39444'); halo.addColorStop(1,'#ffc47900')
+    box(620,0,780,700,0,halo)
+    circle(973,366,113,theme ? '#fff4d9' : '#ffeab2')
+    for (let i=0;i<46;i++) {
+      const x=random()*1450-80, y=230+random()*240
+      box(x,y,random()*250+22,random()*6+1,4,'#fff1c433')
+    }
+    const ridges = [
+      [440,350,390,416,457,383,411,390,466,426,378,363,428,392,293,326],
+      [428,462,419,450,380,418,441,470,486,440,461,431,374,408,393,359],
+      [402,459,485,468,441,484,498,532,487,498,530,491,446,454,388,372],
+      [470,476,509,533,550,502,526,553,544,587,561,491,513,478,417,475],
+      [470,501,537,568,560,622,588,580,644,608,580,577,552,510,545,475],
+      [590,623,656,674,631,686,699,729,681,676,638,666,644,596,600,537],
+      [710,747,738,750,804,778,810,784,751,787,785,764,727,708,630,651]
+    ]
+    const rock = fog ? ['#81aba2','#5c9592','#427d80','#25606a','#224b5b','#183544','#0c2433'] :
+      theme ? ['#ab87aa','#886e9f','#605785','#453f75','#342f59','#1c203c','#13172b'] :
+        ['#ea8780','#d26d7a','#aa5776','#834a72','#583961','#35284b','#201d37']
+    ridges.forEach((line,k)=>{
+      c.beginPath();c.moveTo(-1,901)
+      for(let x=0;x<=1440;x+=2) {
+        const i = Math.min(14, Math.floor(x/96)), f=x/96-i
+        const y=line[i]*(1-f)+line[i+1]*f + 6*Math.sin(x/15+k)+Math.sin(x/4)*2+9*random()
+        c.lineTo(x,y)
+        if(k>=4 && random()<.36) {
+          const h = (random() * 26+4) * (k-3)
+          for(let j=0;j<4;j++) {
+            c.lineTo(x-h*(.13-j*.021),y-h*j*.18)
+            c.lineTo(x,y-h*(.44+j*.18))
+            c.lineTo(x+h*(.13-j*.021),y-h*j*.18)
+          }
+          c.lineTo(x,y)
+        }
+      }
+      c.lineTo(1441,901);c.fillStyle=rock[k];c.fill()
+    })
+    for (let i=0; i<7; i++) {
+      const x=700+random()*155,y=260+random()*108,w=3+random()*9
+      stroke([[x-w,y-w*.55],[x-2,y-1],[x,y+3],[x+3,y-2],[x+w,y-w*.45]],'#482d50',2.2)
+    }
+    const shade = c.createLinearGradient(0,100,0,900)
+    shade.addColorStop(0,'#10112200');shade.addColorStop(.45,'#13132811');shade.addColorStop(1,'#0c0d20fa')
+    box(0,0,1440,900,0,shade)
+    for(let i=0;i<42000;i++) box(random()*1440,random()*900,1,1,0,random()<.5?'#ffffff20':'#170d231c')
+  }
+  const library = step === 3
+  if (library) box(0,0,1440,900,0,'#171727')
+  else sky(step === 2 ? 1 : 0)
+  box(0,0,1440,112,0,'#100d211c')
+  for (let i=0;i<3;i++) stroke([[63+i*12,72],[78+i*12,40]],'#fff',7)
+  text('Drift',123,69,36,700)
+  text(t('Discover','探索'),582,65,25,600,library?'#c8c5df':'#fff','center')
+  text(t('My mixes','我的混音'),792,65,25,600,library?'#fff':'#e4dcef','center')
+  box(library?773:564,84,36,4,2,'white')
+  circle(1350,56,27,'#ffdcbb')
+  text('J',1350,65,24,700,'#563a63','center')
+  if (library) {
+    text(t('My mixes','我的混音'),80,219,60,700)
+    text(t('Your collection of personal soundscapes','你收藏的声音风景'),82,271,26,400,'#bbb8d1')
+    for(let i=0;i<3;i++){
+      const x=80+i*436
+      c.save(); c.beginPath(); c.roundRect(x,330,406,278,20); c.clip()
+      c.translate(x,330); c.scale(406/1440,278/900); sky([1,2,0][i]); c.restore()
+      text([t('Dusk & rain','暮色微雨'),t('Quiet woods','林间小憩'),t('Last light','落日余晖')][i],x,668,31,600)
+      text([t('Rain · Wind','雨声 · 风声'),t('Birdsong · Creek','鸟鸣 · 溪流'),t('Wind · Pines','风声 · 松林')][i],x,710,23,400,'#afacc5')
+    }
+    box(81,786,289,64,32,'#f5f0ff')
+    text(t('Back to Discover','返回探索'),225,827,23,700,'#261d39','center')
+    return
+  }
+  text(t('S O U N D S C A P E     /     0 4','声 景 系 列     /     0 4'),81,489,19,700)
+  text(step===2?t('Dusk & rain','暮色微雨'):t('Last light','落日余晖'),76,596,93,700)
+  text(step===2?t('Soft rain over a mountain breeze','薄雾山间，细雨和风'):t('A slow evening in the mountains','在群山间，听风入夜'),82,651,29,400,'#fff3f6')
+  box(78,740,1284,102,51,'#ffffff1e')
+  circle(139,791,33,'#ffffff')
+  box(129,778,7,26,2,'#29253f'); box(142,778,7,26,2,'#29253f')
+  for(let i=0;i<80;i++){
+    const h=4+random()*33*(.6+.4*Math.sin(i*.3))
+    box(207+i*7.5,791-h/2,3,h,1.5,i<38?'#fff':'#ffffff66')
+  }
+  text('12:04',849,800,22,500,'#eee8ff')
+  box(1044,757,286,68,34,'#faf6ff')
+  const mix = step===2?t('Save mix','保存混音'):t('Open mixer','打开混音器')
+  for(let i=0;i<3;i++){
+    stroke([[1085,781+10*i],[1116,781+10*i]],'#262138',3)
+    circle(i%2?1107:1093,781+i*10,4,'#262138')
+  }
+  text(mix,1138,800,25,700,'#262138')
+  if(step===1){
+    box(0,0,1440,900,0,'#13142a50')
+    box(852,172,500,535,31,'#1f1c35fa')
+    text(t('Sound mixer','混音器'),901,254,39,700)
+    ;[t('Wind','风声'),t('Rain','雨声'),t('Forest','森林')].forEach((name,i)=>{
+      const y=336+i*125
+      text(name,903,y,28,500)
+      box(904,y+37,394,6,3,'#5e5a73');box(904,y+37,[192,0,82][i],6,3,'#d1baff')
+      circle([1096,904,986][i],y+40,10,'white')
+      box(1236,y-30,62,36,18,i===1?'#69677e':'#c3a2ff')
+      circle(i===1?1254:1280,y-12,13,'white')
+    })
+  }
+}
+
+function sample(chinese) {
+  const titles = chinese ? ['打开混音器','加一点雨声','保存混音','查看收藏'] :
+    ['Open the mixer','Add some rain','Save your mix','Find your mixes']
+  const notes = chinese ?
+    ['用山间晚风做底，调一段自己的环境音。','打开雨声，让它和松林里的风声混在一起。','把这段声音存到「我的混音」里。','下次直接从这里播放，也可以回到探索页。'] :
+    ['Start with a mountain breeze and make it yours.','Switch on rain to layer it over the wind in the pines.',
+     'Keep this soundscape in your personal collection.','Play your new mix anytime, or return to Discover.']
+  const labels = chinese ? ['打开混音器','开启雨声','保存混音','重新体验'] :
+    ['Open mixer','Turn on rain','Save mix','Try again']
+  return {format:'reelstep/1', title:chinese?'Drift · 定制环境音':'Drift · A personal soundscape',color:'#7452ed',
+    scenes: titles.map((title,i)=>{
+      const canvas=document.createElement('canvas')
+      sampleArt(canvas,i,chinese)
+      return {title, id:'drift'+i, note:notes[i], image:canvas.toDataURL('image/jpeg',.91), masks:[],
+        pins:[{x:[1302,1277,1302,345][i]/1440, y:[790,449,790,819][i]/900, to:'next', label:labels[i]}]}
+    })}
+}
+
+// gif.mjs
+// GIF89a with local adaptive palettes, LZW and changed rectangles.
+// Each scene reuses its palette as the pointer moves to avoid color flicker.
+const bin = (r, g, b) => (r >> 3) * 1024 + (g >> 3) * 32 + (b >> 3)
+
+function palette(rgba) {
+  const counts = new Uint32Array(32768)
+  const sums = new Uint32Array(32768 * 3)
+  const used = []
+  for (let i = 0; i < rgba.length; i += 4) {
+    const key = bin(rgba[i], rgba[i+1], rgba[i+2])
+    if (!counts[key]++) used.push(key)
+    for (let k=0; k<3; k++) sums[3*key+k] += rgba[i+k]
+  }
+  const channel = (key, shift) => (key >> shift) & 31
+  function box(keys) {
+    let axis = 0, range = 0, weight = 0
+    for (const key of keys) weight += Math.sqrt(counts[key])
+    for (const shift of [5,10,0]) {
+      let min = 31, max = 0
+      for (const key of keys) {
+        const c = channel(key, shift)
+        min = Math.min(min, c)
+        max = Math.max(max, c)
+      }
+      if (max-min > range) { range = max-min; axis = shift }
+    }
+    return {keys, weight, axis, score: range * Math.sqrt(weight)}
+  }
+  const boxes = [box(used)]
+  while (boxes.length < 256) {
+    let index = 0
+    for (let i=1; i<boxes.length; i++) if (boxes[i].score > boxes[index].score) index=i
+    const {keys, axis, weight, score} = boxes[index]
+    if (!score) break
+    keys.sort((a,b) => channel(a,axis)-channel(b,axis))
+    let i = 0, sum = 0
+    while (i < keys.length-1 && sum < weight/2) sum += Math.sqrt(counts[keys[i++]])
+    boxes[index] = box(keys.slice(0,i))
+    boxes.push(box(keys.slice(i)))
+  }
+  const rgb = new Uint8Array(768)
+  const map = new Int16Array(32768).fill(-1)
+  boxes.forEach(({keys}, i) => {
+    let size = 0
+    for (const key of keys) { map[key] = i; size += counts[key] }
+    for (let k=0; k<3; k++) {
+      let sum = 0
+      for (const key of keys) sum += sums[key*3+k]
+      rgb[3*i+k] = Math.round(sum / size)
+    }
+  })
+  function lookup(r,g,b) {
+    const key = bin(r,g,b)
+    if (map[key] !== -1) return map[key]
+    let best = Infinity
+    for (let i=0; i<boxes.length; i++) {
+      const diff = (r-rgb[i*3])**2 + (g-rgb[i*3+1])**2 + (b-rgb[i*3+2])**2
+      if (diff < best) { best = diff; map[key] = i }
+    }
+    return map[key]
+  }
+  return {rgb, lookup}
+}
+
+function lzw(pixels) {
+  const bytes = [], codes = new Map()
+  let bits = 9, n = 0, pool = 0, next = 258
+  const emit = code => {
+    pool |= code << n
+    n += bits
+    while (n >= 8) { bytes.push(pool & 255); pool >>>= 8; n -= 8 }
+  }
+  emit(256)
+  let head = pixels[0]
+  for (let i=1; i<pixels.length; i++) {
+    const word = (head << 8) | pixels[i]
+    if (codes.has(word)) { head = codes.get(word); continue }
+    emit(head)
+    // Decoder adds the previous entry after it sees this code.
+    if (next === 1 << bits && bits < 12) bits++
+    if (next === 4096) {
+      emit(256)
+      codes.clear()
+      next = 258
+      bits = 9
+    } else codes.set(word, next++)
+    head = pixels[i]
+  }
+  emit(head)
+  if (next === 1 << bits && bits < 12) bits++
+  emit(257)
+  if (n) bytes.push(pool & 255)
+  return bytes
+}
+
+class Gif {
+  constructor(width, height) {
+    this.width = width
+    this.height = height
+    this.parts = ['GIF89a', new Uint8Array([
+      width & 255, width >> 8, height & 255, height >> 8, 0x70, 0, 0, 33, 255, 11
+    ]), 'NETSCAPE2.0', new Uint8Array([3,1,0,0,0])]
+  }
+  add(rgba, delay, newScene = false) {
+    const w = this.width, h = this.height
+    if (rgba.length !== w*h*4) throw Error('Unexpected frame size')
+    if (newScene || !this.pal) { this.pal = palette(rgba); this.prev = null }
+    const {rgb,lookup} = this.pal
+    const frame = new Uint8Array(w*h)
+    let x0 = w, y0 = h, x1 = -1, y1 = -1
+    for (let y=0, j=0; y<h; y++) {
+      for (let x=0; x<w; x++, j++) {
+        const i = j * 4
+        frame[j] = lookup(rgba[i],rgba[i+1],rgba[i+2])
+        if (!this.prev || frame[j] !== this.prev[j]) {
+          x0 = Math.min(x,x0); y0 = Math.min(y,y0)
+          x1 = Math.max(x,x1); y1 = Math.max(y,y1)
+        }
+      }
+    }
+    this.prev = frame
+    if (x1 < 0) x0 = y0 = x1 = y1 = 0
+    const dw = x1-x0+1, dh = y1-y0+1
+    const pixels = new Uint8Array(dw*dh)
+    for (let y=y0; y<=y1; y++) pixels.set(frame.subarray(y*w+x0,y*w+x1+1), (y-y0)*dw)
+    const data = lzw(pixels)
+    const header = [33,249,4,4,delay & 255,delay>>8,0,0,44]
+    for (const v of [x0,y0,dw,dh]) header.push(v & 255,v>>8)
+    const blocks = [8]
+    for (let i=0; i<data.length; i+=255) {
+      blocks.push(Math.min(255,data.length-i),...data.slice(i,i+255))
+    }
+    blocks.push(0)
+    this.parts.push(new Uint8Array([...header,135]),rgb,new Uint8Array(blocks))
+  }
+  finish() {
+    return new Blob([...this.parts,new Uint8Array([59])], {type:'image/gif'})
+  }
+}
+
+// player.mjs
+
+
+// This function is also shipped inside the exported file. Keep it self-contained.
+function playTour() {
+  const byId = name => document.getElementById(name)
+  const {project, chinese} = JSON.parse(byId('tour').textContent)
+  const {scenes, title, color} = project
+  const tr = (en, zh) => chinese ? zh : en
+  const history = []
+  let current = 0, timer = 0
+  const last = () => current === scenes.length-1
+  const name = i => scenes[i].title || tr('Scene ', '步骤 ') + (i+1)
+  const page = byId('stage'), frame = byId('frame'), photo = byId('photo')
+  document.documentElement.style.setProperty('--color',color)
+  document.title = byId('name').textContent = title || 'Reelstep'
+  byId('back').textContent = tr('← Back','← 返回')
+  byId('again').textContent = tr('Restart','重新开始')
+  byId('auto').textContent = tr('▶ Play','▶ 播放')
+  byId('again').onclick = () => {stop();history.length=0;show(0)}
+  byId('back').onclick = back
+  byId('advance').onclick = () => advance()
+  byId('auto').onclick = () => {
+    if (timer) return stop()
+    if (last()) { history.length=0; show(0) }
+    byId('auto').textContent = tr('Ⅱ Pause','Ⅱ 暂停')
+    timer = setInterval(() => {
+      if (last()) return stop()
+      history.push(current)
+      show(current+1)
+      if (last()) stop()
+    }, 3200)
+  }
+  if (scenes.length === 1) byId('auto').hidden = true
+  function stop() {
+    clearInterval(timer)
+    timer = 0
+    byId('auto').textContent = tr('▶ Play','▶ 播放')
+  }
+  function advance(to) {
+    stop()
+    const branch = scenes.findIndex(s => s.id === to)
+    const i = branch === -1 ? (current+1)%scenes.length : branch
+    if (last() && branch === -1) history.length=0
+    else history.push(current)
+    show(i)
+  }
+  function back() {
+    stop()
+    if (history.length) show(history.pop())
+  }
+  function fitImage() {
+    if (!photo.naturalWidth) return
+    const scale = Math.min(page.clientWidth/photo.naturalWidth,page.clientHeight/photo.naturalHeight)
+    frame.style.width = Math.floor(photo.naturalWidth*scale)+'px'
+    frame.style.height = Math.floor(photo.naturalHeight*scale)+'px'
+  }
+  function show(index) {
+    current = index
+    const scene = scenes[index]
+    byId('back').disabled = history.length === 0
+    byId('title').textContent = name(index)
+    byId('note').textContent = scene.note
+    byId('counter').textContent = (index+1)+' / '+scenes.length
+    byId('advance').textContent = last() ? tr('Replay ↺','重播 ↺') : tr('Next →','下一步 →')
+    byId('bar').style.width = 100*(index+1)/scenes.length+'%'
+    photo.onload = fitImage
+    photo.alt = name(index)
+    photo.src = scene.image
+    frame.querySelectorAll('button').forEach(el => el.remove())
+    scene.pins.forEach((pin, i) => {
+      const b = document.createElement('button')
+      const label = document.createElement('span')
+      label.textContent = pin.label || tr('Continue','继续')
+      b.className = 'spot'+(pin.x>.52?' left':'')+(pin.y>.55?' up':'')+(i?' extra':'')
+      b.setAttribute('aria-label',label.textContent)
+      b.style.left = pin.x*100+'%'
+      b.style.top = pin.y*100+'%'
+      b.onclick = () => advance(pin.to)
+      b.append(label)
+      frame.append(b)
+    })
+  }
+  document.addEventListener('keydown',e => {
+    if (e.altKey || e.metaKey || e.ctrlKey) return
+    if (e.key==='ArrowRight') { e.preventDefault();advance() }
+    if (e.key==='ArrowLeft') { e.preventDefault();back() }
+    if (e.key===' ' && e.target.tagName!=='BUTTON') {e.preventDefault();byId('auto').click()}
+  })
+  new ResizeObserver(fitImage).observe(page)
+  show(0)
+}
+
+function makePlayer(project,chinese) {
+  return `<!doctype html>
+<html lang="`+(chinese?'zh-CN':'en')+`">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Reelstep</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.4 system-ui,sans-serif;color:#202029;background:#f6f6fa;margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+header,footer{display:flex;align-items:center;gap:14px;background:white;padding:13px max(3vw,16px)}
+header{border-bottom:1px solid #e4e4eb} #name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.mark{background:var(--color);width:21px;height:21px;border-radius:7px;transform:rotate(-12deg);box-shadow:inset 0 0 0 5px #ffffff50;flex-shrink:0}
+button{border:0;background:#f0f0f5;color:inherit;cursor:pointer;font:600 14px/1.3 system-ui;border-radius:10px;padding:11px 17px;white-space:nowrap}
+button:disabled{opacity:.42;cursor:default}
+button:enabled:hover{filter:brightness(.94)}
+button:focus-visible{outline:3px solid #fca720;outline-offset:4px}
+#auto,#again{font-size:13px}#again{background:transparent}#advance{background:var(--color);color:white}
+#stage{position:relative;min-width:0;min-height:0;display:grid;place-items:center;margin:clamp(12px,3vh,36px) 3vw}
+#frame{position:absolute;width:0;height:0;box-shadow:0 8px 28px #22223823;border-radius:12px}
+#photo{display:block;width:100%;height:100%;border-radius:inherit}
+.spot{position:absolute;transform:translate(-50%,-50%);width:29px;height:29px;background:var(--color);box-shadow:0 1px 10px #2224;border:4px solid white;border-radius:100%;padding:0;color:white;z-index:2}
+.spot:after{content:"";position:absolute;inset:-14px;border-radius:100%;background:var(--color);animation:ring 1.9s ease-out infinite;pointer-events:none}
+@keyframes ring{0%{transform:scale(.55);opacity:.48}100%{transform:scale(1.28);opacity:0}}
+.spot span{position:absolute;top:36px;left:-8px;white-space:normal;overflow-wrap:anywhere;width:max-content;max-width:min(27vw,215px);background:var(--color);border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #14141b2b;pointer-events:none}
+.left span{left:auto;right:-8px}.up span{top:auto;bottom:36px}.extra span{display:none}
+#frame:has(.spot:is(:focus,:hover)) span{display:none}
+#frame .spot:is(:focus,:hover) span{display:block}
+#frame .spot:is(:focus,:hover){z-index:3}
+footer{border-top:1px solid #dddde8;position:relative;padding-block:20px}
+#bar{background:var(--color);height:3px;position:absolute;top:-2px;left:0;transition:width .25s}
+#counter{color:var(--color);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#caption{flex:1;overflow-wrap:anywhere;max-height:25vh;overflow:auto}
+#title{font-weight:700;font-size:18px}#note{font-size:14px;color:#5d5e6a;white-space:pre-wrap}
+@media(max-width:640px){header,footer{gap:8px}footer{flex-wrap:wrap;padding-block:12px}#caption{flex-basis:100%;order:-1}#counter{flex:1}button,#auto,#again{padding:9px 11px;font-size:12px}#title{font-size:16px}.spot{width:23px;height:23px;border-width:3px}.spot span{font-size:12px;padding:7px 8px;max-width:33vw}}
+@media(prefers-reduced-motion:reduce){.spot:after{animation:none;opacity:.22}#bar{transition:none}}
+</style>
+<header><div class="mark"></div><strong id="name"></strong><button id="again"></button><button id="auto"></button></header>
+<main id="stage"><div id="frame"><img id="photo" alt=""></div></main>
+<footer><div id="bar"></div><div id="counter"></div><div id="caption" aria-live="polite"><div id="title"></div><div id="note"></div></div><button id="back"></button><button id="advance"></button></footer>
+<script type="application/json" id="tour">`+safeJSON({project,chinese})+`<\/script>
+<script>(`+playTour.toString()+`)()<\/script></html>`
+}
+
+// media.mjs
+
+
+
+function surface(width,height,read=false) {
+  const canvas=document.createElement('canvas')
+  canvas.width=width
+  canvas.height=height
+  return canvas.getContext('2d',{willReadFrequently:read})
+}
+
+async function loadImage(src) {
+  const image = new Image()
+  image.src=src
+  await image.decode()
+  return image
+}
+
+function raster(source,max=1600) {
+  const [w,h]=fit(source.naturalWidth || source.videoWidth,source.naturalHeight || source.videoHeight,max,max,false)
+  const c=surface(w,h)
+  c.fillStyle='white'
+  c.fillRect(0,0,w,h)
+  c.drawImage(source,0,0,w,h)
+  return c.canvas.toDataURL('image/jpeg',.92)
+}
+
+function fingerprint(source) {
+  const c=surface(128,72,true)
+  c.drawImage(source,0,0,128,72)
+  return c.getImageData(0,0,128,72).data
+}
+
+// Imported pictures have already been rasterized. Burn masks into the copy
+// that leaves the editor. Never include the original video or undo log.
+async function flatten(project) {
+  const scenes=[]
+  for(const scene of project.scenes) {
+    if (!scene.masks.length) { scenes.push({...scene,masks:[]});continue }
+    const image=await loadImage(scene.image)
+    const w=image.naturalWidth,h=image.naturalHeight,c=surface(w,h)
+    c.drawImage(image,0,0)
+    c.fillStyle='#20222e'
+    for(const r of scene.masks) {
+      const x=Math.floor(w*r.x), y=Math.floor(h*r.y)
+      c.fillRect(x,y,Math.ceil((r.x+r.w)*w)-x,Math.ceil((r.y+r.h)*h)-y)
+    }
+    scenes.push({...scene,image:c.canvas.toDataURL('image/jpeg',.94),masks:[]})
+  }
+  return {...project,scenes}
+}
+
+function onMedia(video,event,trigger) {
+  return new Promise((resolve,reject)=>{
+    const done=ok=>{
+      clearTimeout(timer)
+      video.removeEventListener('error',fail)
+      video.removeEventListener(event,pass)
+      if(ok)resolve()
+      else reject(Error('Video decode failed'))
+    }
+    const fail=()=>done(false), pass=()=>done(true)
+    const timer=setTimeout(fail,15000)
+    video.addEventListener('error',fail)
+    video.addEventListener(event,pass)
+    try { trigger() } catch { fail() }
+  })
+}
+
+async function openMovie(file){
+  const video=document.createElement('video')
+  video.muted=true
+  video.playsInline=true
+  video.preload='auto'
+  const url=URL.createObjectURL(file)
+  const close=()=>{video.removeAttribute('src');video.load();URL.revokeObjectURL(url)}
+  try{
+    await onMedia(video,'loadeddata',()=>{video.src=url})
+    if(!Number.isFinite(video.duration)){
+      await onMedia(video,'seeked',()=>{video.currentTime=1e7})
+    }
+    if(!Number.isFinite(video.duration)||video.duration<=0||!video.videoWidth) throw Error('Duration unknown')
+    const end=Math.max(0,video.duration-.06)
+    return {video,end,close,async seek(t){
+      const time=clamp(t,0,end)
+      if(Math.abs(time-video.currentTime)<.0001 && !video.seeking) return
+      await onMedia(video,'seeked',()=>{video.currentTime=time})
+    }}
+  }catch(err){close();throw err}
+}
+
+async function scanMovie(movie,progress){
+  const count=Math.max(1,Math.min(480,Math.ceil(movie.end*3.5)))
+  const samples=[]
+  for(let i=0;i<=count;i++){
+    const t=i*movie.end/count
+    progress(i,count)
+    await movie.seek(t)
+    samples.push({t,rgba:fingerprint(movie.video),thumb:raster(movie.video,180)})
+  }
+  return samples
+}
+
+function shorten(c,str,width) {
+  if (c.measureText(str).width<=width) return str
+  const chars=Array.from(str)
+  while(chars.length && c.measureText(chars.join('')+'…').width>width) chars.pop()
+  return chars.join('')+'…'
+}
+
+// The GIF is linear. A scene's first hotspot is the visual cue.
+async function renderGif(project,progress=()=>{},width=800,hold=180) {
+  const first=await loadImage(project.scenes[0].image)
+  const ratio=clamp(first.naturalHeight/first.naturalWidth,.45,1.35)
+  const h=Math.round(width*ratio), footer=Math.round(width*.082)
+  const c=surface(width,h+footer,true)
+  const gif=new Gif(width,h+footer)
+  const size=width/800
+  let cursor=[width*.5,h*.65]
+  for(let i=0;i<project.scenes.length;i++){
+    const scene=project.scenes[i]
+    const image=i===0?first:await loadImage(scene.image)
+    const [sw,sh]=fit(image.naturalWidth,image.naturalHeight,width,h)
+    const base=surface(width,h+footer)
+    base.fillStyle='#161621';base.fillRect(0,0,width,h+footer)
+    base.imageSmoothingQuality='high'
+    base.drawImage(image,(width-sw)/2,(h-sh)/2,sw,sh)
+    base.fillStyle=project.color
+    base.fillRect(0,h,width*(i+1)/project.scenes.length,4*size)
+    base.fillStyle='#bbbaca'
+    base.font='bold '+Math.round(16*size)+'px sans-serif'
+    base.fillText(pad(i+1)+' / '+pad(project.scenes.length),22*size,h+footer*.63)
+    base.fillStyle='white'
+    base.font='bold '+Math.round(21*size)+'px sans-serif'
+    base.fillText(shorten(base,scene.title||project.title,width-138*size),112*size,h+footer*.63)
+    const pin=scene.pins[0]
+    if(!pin) {
+      gif.add(base.getImageData(0,0,width,h+footer).data,hold+64,true)
+      progress(i+1,project.scenes.length)
+      await new Promise(r=>setTimeout(r,0))
+      continue
+    }
+    const x=(width-sw)/2+sw*pin.x, y=(h-sh)/2+sh*pin.y
+    for(let f=0;f<=12;f++){
+      c.drawImage(base.canvas,0,0)
+      c.save();c.translate(x,y);c.scale(size,size)
+      const pulse=f<=8?1:(f-8)/4
+      c.strokeStyle='white';c.lineWidth=3
+      c.fillStyle=project.color
+      c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.fill();c.stroke()
+      c.globalAlpha=.28
+      c.beginPath();c.arc(0,0,f<=8?17+Math.sin(f*.65)*3:11+pulse*20,0,Math.PI*2);c.fill()
+      c.restore()
+      const ease=1-(1-clamp(f/8))**3
+      c.save();c.translate(cursor[0]+(x-cursor[0])*ease,cursor[1]+(y-cursor[1])*ease)
+      const scale=size*(f===9?.8:1)
+      c.scale(scale,scale)
+      c.beginPath();c.moveTo(0,0)
+      for(const [dx,dy] of [[3,24],[9,18],[14,27],[19,24],[14,15],[23,14],[0,0]])c.lineTo(dx,dy)
+      c.fillStyle='#15151b';c.fill();c.lineJoin='round';c.lineWidth=2.4;c.strokeStyle='#fff';c.stroke()
+      c.restore()
+      gif.add(c.getImageData(0,0,width,h+footer).data, f===0 ? hold-28 : f===12 ? 26 : 6, f===0)
+      if(f%3===0){
+        progress(i+(f+1)/13,project.scenes.length)
+        await new Promise(r=>setTimeout(r,0))
+      }
+    }
+    cursor=[x,y]
+  }
+  return gif.finish()
+}
+
+// editor.mjs
+
+
+
+
+
+const $ = id => document.getElementById(id)
+const paths={
+  undo:'M9 4 3 10l6 6M3 10h10q8 0 8 9',redo:'m15 4 6 6-6 6M21 10H11q-8 0-8 9',
+  save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',play:'M6 3v18l15-9z',
+  send:'M12 16V3M7 8l5-5 5 5M4 12v8h16v-8',upload:'M12 17V5M7 10l5-5 5 5M3 16v5h18v-5',
+  plus:'M12 4v16M4 12h16',x:'m6 6 12 12M6 18 18 6',cursor:'M4 3l16 9-7 1 5 7-3 2-5-8-4 6z',
+  target:'M12 3a9 9 0 1 1-.01 0M12 9a3 3 0 1 1-.01 0',
+  mask:'M3 5h18v14H3zM3 12l7-7M4 19 18 5M12 19l9-9',image:'M3 4h18v16H3zM4 17l5-5 4 4 3-3 5 5M15 7a1.5 1.5 0 1 1-.01 0',
+  help:'M12 2a10 10 0 1 1-.01 0M9 9c0-4 7-4 6 0q0 1-3 3v1M12 17h.01',
+  left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',up:'M12 20V4m-6 6 6-6 6 6',down:'M12 4v16m-6-6 6 6 6-6',
+  copy:'M9 9h12v12H9zM15 6V3H3v12h3',trash:'M3 6h18m-16 0 1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7',
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v2',record:'M2 4h20v14H2zM9 21h6M12 8a3 3 0 1 1-.01 0',
+  film:'M2 4h20v16H2zM6 4v16M18 4v16M2 9h4M2 15h4M18 9h4m-4 6h4',file:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4'
+}
+function icon(key){
+  const node=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  node.setAttribute('viewBox','0 0 24 24')
+  node.setAttribute('width','17');node.setAttribute('height','17')
+  node.setAttribute('aria-hidden','true')
+  const path=document.createElementNS(node.namespaceURI,'path')
+  Object.entries({d:paths[key],fill:'none',stroke:'currentColor','stroke-width':'1.8',
+    'stroke-linecap':'round','stroke-linejoin':'round'}).forEach(([k,v])=>path.setAttribute(k,v))
+  node.append(path)
+  return node
+}
+function el(tag,cls='',value=''){
+  const node=document.createElement(tag)
+  node.className=cls
+  node.textContent=value
+  return node
+}
+function button(caption,fn,cls=''){
+  const b=el('button',cls,caption)
+  b.onclick=fn
+  return b
+}
+function place(node,r) {
+  node.style.left=r.x*100+'%'
+  node.style.top=r.y*100+'%'
+  if(r.w!==undefined) {
+    node.style.width=r.w*100+'%'
+    node.style.height=r.h*100+'%'
+  } else {
+    node.classList.toggle('above',r.y>.5)
+    node.classList.toggle('left',r.x>.5)
+  }
+}
+let zh=navigator.language.toLowerCase().startsWith('zh')
+const t=(en,cn)=>zh?cn:en
+function translate(){
+  document.documentElement.lang=zh?'zh-CN':'en'
+  for (const n of document.querySelectorAll('[data-zh]')) {
+    n.dataset.en ??= n.textContent
+    n.textContent=t(n.dataset.en,n.dataset.zh)
+  }
+  for(const n of document.querySelectorAll('[data-tip],.close')){
+    const [en,cn]=(n.dataset.tip||'Close|关闭').split('|')
+    n.title=t(en,cn)
+    n.setAttribute('aria-label',n.title)
+  }
+  $('language').textContent=t('中文','EN')
+  $('seek').setAttribute('aria-label',t('Video time','视频时间'))
+}
+for(const n of document.querySelectorAll('[data-ico]')) n.prepend(icon(n.dataset.ico))
+for(const b of document.querySelectorAll('.close')) b.onclick=()=>b.closest('dialog').close()
+let project=sample(zh), at=0, active=0, mode='select', dirty=false, example=true
+const scene=()=>project.scenes[at]
+const currentPin=()=>scene().pins[active]
+const sceneName=(s,i)=>s.title || t('Scene ','步骤 ')+(i+1)
+const uid=()=>'s'+Array.from(crypto.getRandomValues(new Uint32Array(3)),v=>v.toString(36)).join('')
+const snapshot=()=>({project,at,active,example,dirty})
+const past=[], future=[]
+let typing=null, gesture=null, toastTimer
+function toast(text) {
+  clearTimeout(toastTimer)
+  $('toast').textContent=text
+  $('toast').hidden=false
+  toastTimer=setTimeout(()=>$('toast').hidden=true,4500)
+}
+function historyButtons(){
+  $('undo').disabled=!past.length
+  $('redo').disabled=!future.length
+}
+// Structural sharing keeps full-resolution image strings out of the undo copies.
+function edit(change, field=null){
+  if(!field || field!==typing) {
+    past.push(snapshot())
+    if (past.length>45) past.shift()
+    project={...project,scenes:project.scenes.map(s=>({...s,pins:s.pins.map(p=>({...p})),masks:s.masks.slice()}))}
+  }
+  typing=field
+  change()
+  dirty=true
+  example=false
+  future.length=0
+  mode='select'
+  if(!field) render()
+  else historyButtons()
+}
+function restore(from,to) {
+  if(!from.length)return
+  const old=from.pop()
+  to.push(snapshot())
+  project=old.project;at=old.at;active=old.active;example=old.example
+  dirty=true;typing=null;mode='select'
+  render()
+}
+$('undo').onclick=()=>restore(past,future)
+$('redo').onclick=()=>restore(future,past)
+$('language').onclick=()=>{
+  zh=!zh
+  translate()
+  if(example)project=sample(zh)
+  render()
+}
+function go(i,pin=0){
+  typing=null
+  at=clamp(i,0,project.scenes.length-1)
+  active=pin
+  mode='select'
+  render()
+  const current=$('film').children[at]
+  current.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function changeMode(next){
+  if(next==='pin'&&scene().pins.length===8)return toast(t('Limit of 8 hotspots per scene.','每个步骤最多 8 个点击点。'))
+  mode=next
+  $('overlay').className=mode==='select'?'select':'placing'
+  for (const key of ['select','pin','mask']) {
+    $(key).classList.toggle('active',mode===key)
+    $(key).setAttribute('aria-pressed',mode===key)
+  }
+  $('tip').textContent=mode==='mask'?t('Drag a rectangle over private details.','拖动框选需要遮挡的内容。'):
+    mode==='pin'||!currentPin()?t('Click anywhere on the image to add a hotspot.','在画面上单击，添加点击点。'):
+    t('Drag the hotspot or click the image to move it.','拖动点击点，或单击画面更改它的位置。')
+}
+for(const key of ['select','pin','mask']) $(key).onclick=()=>changeMode(mode===key?'select':key)
+$('addpin').onclick=()=>changeMode('pin')
+function layout(){
+  const img=$('shot')
+  if(!img.naturalWidth)return
+  const [w,h]=fit(img.naturalWidth,img.naturalHeight,$('desk').clientWidth,$('desk').clientHeight)
+  $('sheet').style.width=w+'px'
+  $('sheet').style.height=h+'px'
+}
+new ResizeObserver(layout).observe($('desk'))
+$('shot').onload=layout
+function overlay(){
+  const layer=$('overlay')
+  layer.replaceChildren()
+  scene().masks.forEach((r,i)=>{
+    const mask=button('',()=>edit(()=>scene().masks.splice(i,1)),'mask')
+    mask.setAttribute('aria-label',t('Remove redaction','移除遮挡'))
+    mask.append(icon('x'));place(mask,r);layer.append(mask)
+  })
+  scene().pins.forEach((pin,i)=>{
+    const b=button(String(i+1),e=>{if(!e.detail)go(at,i)},'pin')
+    b.dataset.index=i
+    b.setAttribute('aria-label',pin.label||t('Hotspot ','点击点 ')+(i+1))
+    if(i===active){
+      b.classList.add('pick')
+      if(pin.label)b.append(el('span','',pin.label))
+    }
+    place(b,pin);layer.append(b)
+  })
+}
+let dragging=-1
+function move(from,to){
+  if(from===to||to<0||to>=project.scenes.length||from<0)return
+  edit(()=>{moveScene(project.scenes,from,to);at=to;active=0})
+  go(to)
+}
+function renderFilm() {
+  const film=$('film')
+  film.replaceChildren()
+  project.scenes.forEach((s,i)=>{
+    const b=button('',()=>go(i),'scene'+(i===at?' selected':''))
+    b.draggable=true
+    b.setAttribute('aria-current',i===at?'step':'false')
+    const thumb=el('div','thumb')
+    const img=el('img')
+    img.alt=''; img.src=s.image; img.draggable=false
+    img.loading='lazy'
+    img.onload=()=>{thumb.style.aspectRatio=img.naturalWidth/img.naturalHeight}
+    thumb.append(img)
+    for(const r of s.masks){
+      const mask=el('div','mask');place(mask,r);thumb.append(mask)
+    }
+    thumb.append(el('b','',pad(i+1)))
+    b.append(thumb,el('div','sceneName',sceneName(s,i)))
+    b.ondragstart=e=>{dragging=i;e.dataTransfer.setData('text/plain',String(i))}
+    b.ondragover=e=>{if(dragging>=0){e.preventDefault();b.classList.add('over')}}
+    b.ondragleave=()=>b.classList.remove('over')
+    b.ondragend=()=>{dragging=-1;b.classList.remove('over')}
+    b.ondrop=e=>{
+      if(dragging<0)return
+      e.preventDefault();move(dragging,i);dragging=-1;b.classList.remove('over')
+    }
+    film.append(b)
+  })
+}
+function render(){
+  const s=scene(), count=project.scenes.length
+  active=clamp(active,0,Math.max(0,s.pins.length-1))
+  document.documentElement.style.setProperty('--color',project.color)
+  $('project').value=project.title
+  $('total').textContent=count
+  $('position').textContent=pad(at+1)+' / '+pad(count)
+  $('sceneNo').textContent=pad(at+1)
+  $('title').value=s.title;$('caption').value=s.note
+  $('label').value=currentPin()?.label||''
+  $('pfields').hidden=!currentPin()
+  $('noPins').hidden=!!currentPin()
+  $('tabs').hidden=s.pins.length<2
+  $('tabs').replaceChildren(...s.pins.map((p,i)=>button(String(i+1),()=>go(at,i),active===i?'active':'')))
+  const option=(label,id)=>new Option(label,id)
+  $('dest').replaceChildren(option(at===count-1?t('Restart','回到开头'):t('Next scene','下一步'),'next'))
+  project.scenes.forEach((other,i)=>{
+    if(i!==at)$('dest').append(option(pad(i+1)+' · '+sceneName(other,i),other.id))
+  })
+  $('dest').value=currentPin()?.to||'next'
+  $('swatches').replaceChildren(...colors.map(color=>{
+    const b=button('',()=>edit(()=>project.color=color),'swatch')
+    b.style.background=b.style.color=color
+    b.setAttribute('aria-label',color);b.setAttribute('aria-pressed',color===project.color)
+    return b
+  }))
+  $('before').disabled=$('up').disabled=at===0
+  $('after').disabled=$('down').disabled=at===count-1
+  $('delete').disabled=count===1
+  $('clone').disabled=$('add').disabled=count>=LIMIT
+  $('shot').src=s.image;$('shot').alt=sceneName(s,at)
+  historyButtons();changeMode(mode);renderFilm();overlay();layout()
+}
+for(const key of ['project','title','caption','label']){
+  const field=$(key)
+  field.onblur=()=>{typing=null}
+  field.oninput=()=>{
+    edit(()=>{
+      if(key==='project')project.title=field.value
+      if(key==='title')scene().title=field.value
+      if(key==='caption')scene().note=field.value
+      if(key==='label')currentPin().label=field.value
+    },field)
+    if(key==='title')$('film').children[at].lastChild.textContent=sceneName(scene(),at)
+    if(key==='label')overlay()
+  }
+}
+$('dest').onchange=e=>edit(()=>currentPin().to=e.target.value)
+$('remove').onclick=()=>edit(()=>scene().pins.splice(active,1))
+$('before').onclick=()=>go(at-1)
+$('after').onclick=()=>go(at+1)
+$('up').onclick=()=>move(at,at-1)
+$('down').onclick=()=>move(at,at+1)
+$('delete').onclick=()=>edit(()=>{
+  removeScene(project,at)
+  at=Math.min(at,project.scenes.length-1);active=0
+})
+$('clone').onclick=()=>edit(()=>{
+  const s=scene()
+  project.scenes.splice(at+1,0,{...s,id:uid(),pins:s.pins.map(p=>({...p})),masks:s.masks.slice()})
+  at++
+})
+const point=e=>{
+  const b=$('overlay').getBoundingClientRect()
+  return {x:clamp((e.clientX-b.left)/b.width),y:clamp((e.clientY-b.top)/b.height)}
+}
+$('overlay').onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary||e.target.closest('button.mask'))return
+  const pin=e.target.closest('button.pin')
+  const a=point(e), node=mode==='mask'?el('div','mask'):pin
+  if(mode==='mask')$('overlay').append(node)
+  gesture={a,node,pin:pin?Number(pin.dataset.index):-1,id:e.pointerId,tool:mode}
+  $('overlay').setPointerCapture(e.pointerId)
+  e.preventDefault()
+}
+$('overlay').onpointermove=e=>{
+  const g=gesture
+  if(!g||e.pointerId!==g.id||!g.node)return
+  place(g.node,mode==='mask'?rect(g.a,point(e)):point(e))
+}
+$('overlay').onpointercancel=()=>{gesture=null;overlay()}
+$('overlay').onpointerup=e=>{
+  const g=gesture
+  if(!g||g.id!==e.pointerId)return
+  gesture=null
+  const end=point(e), r=rect(g.a,end)
+  if(g.tool==='mask'){
+    if(r.w<.003||r.h<.003){overlay();return}
+    edit(()=>scene().masks.push(r))
+  }else if(g.pin!==-1&&r.w+r.h<.005)go(at,g.pin)
+  else edit(()=>{
+    if(g.tool==='pin'||!currentPin()){
+      scene().pins.push({...end,to:'next',label:t('Continue','继续')})
+      active=scene().pins.length-1
+    }else{
+      if(g.pin!==-1)active=g.pin
+      Object.assign(currentPin(),end)
+    }
+  })
+}
+$('help').onclick=()=>$('guide').showModal()
+translate()
+render()
+
+// File operations share a progress dialog. Commit changes only when every
+// source decoded, so a bad file or cancellation cannot leave half a tour.
+let cancelled=false
+const abort=()=>new DOMException('Cancelled','AbortError')
+function progress(value,total=1) {
+  if(cancelled)throw abort()
+  $('progress').value=value/total
+}
+async function task(message,fn,failure) {
+  if($('busy').open)return
+  cancelled=false
+  $('cancel').textContent=t('Cancel','取消')
+  $('status').textContent=message
+  $('progress').removeAttribute('value')
+  $('cancel').hidden=false
+  $('cancel').onclick=()=>{cancelled=true;$('cancel').hidden=true}
+  $('busy').oncancel=e=>{e.preventDefault();$('cancel').click()}
+  $('busy').showModal()
+  try {
+    await fn()
+  }catch(e) {
+    if(e.name!=='AbortError'){
+      console.error(e)
+      if($('review').open)$('review').close()
+      toast(failure || t('Could not process this file. Try another format.','处理失败，请尝试其他格式。'))
+    }
+  }finally{$('busy').close()}
+}
+const isImage=file=>/^image\/(png|jpeg|webp)$/.test(file.type)||/\.(png|jpe?g|webp)$/i.test(file.name)
+const isMovie=file=>file.type.startsWith('video/')||/\.(mp4|webm|mov|m4v)$/i.test(file.name)
+async function readPicture(file){
+  if(!isImage(file))throw Error('Unsupported image')
+  const url=URL.createObjectURL(file)
+  try{return raster(await loadImage(url))}
+  finally{URL.revokeObjectURL(url)}
+}
+function importDialog(append=false){
+  $('append').checked=append
+  $('importBox').showModal()
+}
+$('add').onclick=()=>importDialog(true)
+$('start').onclick=()=>importDialog(false)
+$('browse').onclick=()=>$('files').click()
+$('files').onchange=e=>{
+  const files=Array.from(e.target.files)
+  e.target.value=''
+  if(files.length)acceptFiles(files,$('append').checked)
+}
+$('swap').onclick=()=>$('replaceFile').click()
+$('replaceFile').onchange=e=>{
+  const file=e.target.files[0]
+  e.target.value=''
+  if(!file)return
+  task(t('Preparing image…','正在处理图片…'),async()=>{
+    const image=await readPicture(file)
+    progress(1)
+    edit(()=>{scene().image=image;scene().masks=[]})
+    toast(t('Image replaced. Check positions and add fresh masks.','已替换图片，请核对点击位置并重新遮挡。'))
+  })
+}
+function openProject(doc,isExample=false){
+  edit(()=>{project=doc;at=active=0})
+  example=isExample
+  dirty=!isExample
+  $('film').scrollTop=0
+}
+$('sample').onclick=()=>{
+  $('importBox').close()
+  openProject(sample(zh),true)
+}
+
+async function addImages(images,append){
+  const offset=append?project.scenes.length:0
+  const fingerprints=[]
+  for(const image of images)fingerprints.push(fingerprint(await loadImage(image)))
+  progress(1)
+  const scenes=images.map((image,i)=>{
+    const point=i+1<images.length?suggest(fingerprints[i],fingerprints[i+1],128):{x:.85,y:.82}
+    return {id:uid(),image,title:t('Step ','步骤 ')+(offset+i+1),note:'',masks:[],
+      pins:i===images.length-1?[]:[{...point,to:'next',label:t('Continue','继续')}]}
+  })
+  edit(()=>{
+    if(append)project.scenes.push(...scenes)
+    else project={format:'reelstep/1',title:t('Untitled tour','未命名演示'),color:colors[0],scenes}
+    at=offset
+    active=0
+  })
+  go(offset)
+  toast(t('Review the suggested hotspots. Edit titles on the right.','请核对点击点并补充说明。'))
+}
+
+let movie=null, samples=[], marks=[], appendVideo=false, remaining=LIMIT, seeking=false, requestedTime=0
+async function acceptFiles(files,append) {
+  if(!files.length)return
+  $('importBox').close()
+  const [file]=files
+  const available=LIMIT-(append?project.scenes.length:0)
+  if (files.length===1&&/\.(json|html?)$/i.test(file.name)){
+    return task(t('Opening project…','正在打开工程…'),async()=>{
+      if(file.size>160*1024*1024)throw Error('Project too large')
+      const doc=readTour(await file.text())
+      for(const [i,s] of doc.scenes.entries()){
+        progress(i,doc.scenes.length)
+        s.image=raster(await loadImage(s.image))
+      }
+      progress(1)
+      openProject(doc)
+      dirty=false
+    },t('Cannot open this project. Check the format and size.','无法打开工程，请检查格式和大小。'))
+  }
+  if (files.length>available)return toast(t('Up to 40 scenes per project.','每个项目最多 40 个步骤。'))
+  if(files.length===1 && isMovie(file)) {
+    return task(t('Finding still moments…','正在识别画面停顿…'),async()=>{
+      let clip
+      try{
+        clip=await openMovie(file)
+        const raw=await scanMovie(clip,progress)
+        progress(1)
+        await clip.seek(0)
+        progress(1)
+        movie=clip;samples=raw;remaining=available;appendVideo=append
+        $('movie').replaceChildren(clip.video)
+        $('seek').max=clip.end
+        $('seek').value=0
+        $('time').textContent=clock(0)
+        $('sensitivity').value='.026'
+        rescan()
+        $('review').showModal()
+      }catch(e){clip?.close();throw e}
+    },t('This video could not be decoded. Try a shorter MP4, WebM or screenshots.','视频解码失败，请尝试较短的 MP4、WebM 或截图。'))
+  }
+  if(!files.every(isImage))return toast(t('Choose one video, a project, or a group of images.','请选择一个视频、一个工程或一组图片。'))
+  return task(t('Preparing scenes…','正在准备步骤…'),async()=>{
+    const images=[]
+    for(const [i,item] of files.entries()){
+      progress(i,files.length)
+      images.push(await readPicture(item))
+    }
+    await addImages(images,append)
+  })
+}
+function updateMarks(){
+  const holder=$('frames')
+  holder.replaceChildren()
+  marks.forEach(({time,thumb},i)=>{
+    const item=el('div','frame')
+    const seek=button('',()=>seekReview(time))
+    seek.setAttribute('aria-label',clock(time))
+    const img=el('img');img.alt='';img.src=thumb
+    seek.append(img)
+    const del=button('×',()=>{marks.splice(i,1);updateMarks()})
+    del.setAttribute('aria-label',t('Remove ','移除 ')+clock(time))
+    item.append(seek,el('span','',clock(time)),del)
+    holder.append(item)
+  })
+  $('apply').textContent=t('Use '+marks.length+' frames','使用 '+marks.length+' 帧')
+  $('apply').disabled=seeking||!marks.length
+  $('keep').disabled=seeking||marks.length>=remaining
+}
+function rescan(){
+  const times=detect(samples,128,Number($('sensitivity').value),remaining)
+  marks=times.map(time=>({time,thumb:samples.find(s=>s.t===time).thumb}))
+  updateMarks()
+}
+$('scan').onclick=rescan
+$('clear').onclick=()=>{marks=[];updateMarks()}
+$('keep').onclick=()=>{
+  const time=movie.video.currentTime
+  if(!marks.some(m=>Math.abs(m.time-time)<.045)) {
+    marks.push({time,thumb:raster(movie.video,180)})
+    marks.sort((a,b)=>a.time-b.time)
+    updateMarks()
+  }
+}
+async function seekReview(time){
+  requestedTime=time
+  $('seek').value=time
+  $('time').textContent=clock(time)
+  if(seeking)return
+  const source=movie
+  seeking=true
+  $('keep').disabled=$('apply').disabled=true
+  try{
+    do{
+      time=requestedTime
+      await source.seek(time)
+    }while(time!==requestedTime&&movie===source)
+  }catch{
+    if(source===movie){$('review').close();toast(t('Could not seek this video.','无法定位该帧。'))}
+  }finally{
+    if(source===movie){seeking=false;updateMarks()}
+  }
+}
+$('seek').oninput=e=>seekReview(Number(e.target.value))
+$('review').onclose=()=>{
+  movie?.close()
+  movie=null;seeking=false;samples=[];marks=[]
+  $('movie').replaceChildren()
+  $('frames').replaceChildren()
+}
+$('apply').onclick=()=>task(t('Extracting frames…','正在提取关键帧…'),async()=>{
+  const images=[]
+  for(const [i,m] of marks.entries()){
+    progress(i,marks.length)
+    await movie.seek(m.time)
+    images.push(raster(movie.video))
+  }
+  await addImages(images,appendVideo)
+  $('review').close()
+})
+
+$('record').disabled=!navigator.mediaDevices?.getDisplayMedia||!window.MediaRecorder
+$('record').onclick=async()=>{
+  const append=$('append').checked
+  $('importBox').close()
+  let stream, recorder, clockTimer, limit
+  const stop=()=>{
+    clearTimeout(limit);clearInterval(clockTimer)
+    stream?.getTracks().forEach(track=>track.stop())
+    $('busy').close()
+  }
+  try{
+    stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false})
+    const chunks=[]
+    recorder=new MediaRecorder(stream)
+    const finish=()=>{if(recorder.state==='recording')recorder.stop()}
+    const start=Date.now()
+    const tick=()=>{$('status').textContent=t('Recording · ','录制中 · ')+clock((Date.now()-start)/1000)}
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+    recorder.onstop=()=>{
+      stop()
+      if(!chunks.length)return toast(t('Empty recording.','录屏内容为空。'))
+      const file=new File(chunks,['capture',recorder.mimeType.includes('mp4')?'mp4':'webm'].join('.'),{type:recorder.mimeType})
+      acceptFiles([file],append)
+    }
+    stream.getVideoTracks()[0].onended=finish
+    recorder.start()
+    tick()
+    clockTimer=setInterval(tick,250)
+    limit=setTimeout(finish,180000)
+    $('progress').removeAttribute('value')
+    $('cancel').hidden=false
+    $('cancel').textContent=t('Stop and review','停止并预览')
+    $('busy').oncancel=e=>{e.preventDefault();finish()}
+    $('cancel').onclick=finish
+    $('busy').showModal()
+  }catch{
+    stop()
+    toast(t('Recording unavailable or cancelled. You can import a file instead.','录制已取消或不可用，也可以导入本地文件。'))
+  }
+}
+
+function saveBlob(blob,ext){
+  const a=el('a')
+  const name=project.title.trim().replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,72)
+  a.download=(name||'Reelstep')+'.'+ext
+  a.href=URL.createObjectURL(blob)
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+$('theater').onclose=()=>document.querySelector('iframe').removeAttribute('srcdoc')
+$('preview').onclick=()=>task(t('Preparing preview…','正在生成预览…'),async()=>{
+  const clean=await flatten(project)
+  progress(1)
+  document.querySelector('iframe').srcdoc=makePlayer(clean,zh)
+  $('theater').showModal()
+})
+$('export').onclick=()=>$('exportBox').showModal()
+for(const id of ['html','gif','save'])$(id).onclick=()=>{
+  $('exportBox').close()
+  task(id==='gif'?t('Rendering GIF…','正在合成 GIF…'):t('Preparing file…','正在准备文件…'),async()=>{
+    const clean=await flatten(project)
+    progress(0)
+    if(id==='html')saveBlob(new Blob([makePlayer(clean,zh)],{type:'text/html;charset=utf-8'}),'html')
+    if(id==='save'){
+      saveBlob(new Blob([JSON.stringify(clean)],{type:'application/json'}),'reelstep.json')
+      dirty=false
+    }
+    if(id==='gif'){
+      const blob=await renderGif(clean,progress,Number($('width').value),Number($('duration').value))
+      progress(1)
+      saveBlob(blob,'gif')
+    }
+  },t('Export failed. Try fewer scenes or a smaller size.','导出失败，请减少步骤或降低尺寸。'))
+}
+
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
+window.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')||e.isComposing)return
+  const key=e.key.toLowerCase()
+  if((e.metaKey||e.ctrlKey)&&key==='s'){e.preventDefault();$('save').click();return}
+  if(e.target.matches('input,textarea,select'))return
+  if((e.ctrlKey||e.metaKey)&&key==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
+  if(e.altKey||e.ctrlKey||e.metaKey)return
+  if(key==='escape')changeMode('select')
+  if(key==='arrowleft'||key==='arrowright'){e.preventDefault();go(at+(key==='arrowleft'?-1:1))}
+})
+window.addEventListener('paste',e=>{
+  if(e.target.matches('input,textarea')||document.querySelector('dialog[open]'))return
+  const images=Array.from(e.clipboardData.files).filter(isImage)
+  if(images.length){e.preventDefault();acceptFiles(images,!example)}
+})
+window.addEventListener('dragover',e=>{
+  if(!e.dataTransfer.types.includes('Files'))return
+  e.preventDefault()
+  if(!document.querySelector('dialog[open]'))$('dropZone').hidden=false
+})
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('dropZone').hidden=true})
+window.addEventListener('drop',e=>{
+  if(!e.dataTransfer.types.includes('Files'))return
+  e.preventDefault()
+  $('dropZone').hidden=true
+  if(document.querySelector('dialog[open]')&&!$('importBox').open)return
+  acceptFiles(Array.from(e.dataTransfer.files),$('importBox').open?$('append').checked:!example)
+})
+
+})();</script>
+</body></html>
