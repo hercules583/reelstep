@@ -4,7 +4,7 @@
 
 **Turn a screen recording into a demo people can click.**
 
-[Download the editor](https://github.com/hercules583/reelstep/raw/refs/heads/main/index.html) · [Try the 8-second recording](https://github.com/hercules583/reelstep/raw/refs/heads/main/examples/drift.webm) · [简体中文](README.zh-CN.md)
+[Download Reelstep (.zip)](https://github.com/hercules583/reelstep/archive/refs/heads/main.zip) · [Quick start](#try-it-in-a-minute) · [简体中文](README.zh-CN.md)
 
 [![Check](https://github.com/hercules583/reelstep/actions/workflows/check.yml/badge.svg)](https://github.com/hercules583/reelstep/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6845e3)](LICENSE)
@@ -19,9 +19,9 @@ The editor runs in your browser, including offline. No extension, account, API k
 
 ## Try it in a minute
 
-1. **Download [index.html](https://github.com/hercules583/reelstep/raw/refs/heads/main/index.html)** and open it in a recent desktop browser. If you see the source, save the file as HTML. The editor includes a fictional music app called Drift.
+1. **[Download the ZIP](https://github.com/hercules583/reelstep/archive/refs/heads/main.zip)** and extract it. Open the `reelstep-main` folder and double-click **`index.html`**. The editor opens in your browser with a fictional music app called Drift. No installation required.
 2. Choose **Preview**. Open the mixer, turn on rain and save your mix. Restart and click the dot next to **My mixes** to skip straight to the library. **Back** follows the path you took.
-3. Exit preview. Drop [drift.webm](https://github.com/hercules583/reelstep/raw/refs/heads/main/examples/drift.webm) into the editor. Expect four suggested scenes. Scrub to capture an extra frame or remove one with **×**.
+3. Exit preview. Drag `examples/drift.webm` from the extracted folder into the editor. Expect four suggested scenes. Scrub to capture an extra frame or remove one with **×**.
 4. Move the dots to the controls you want people to click. Add a caption, then choose **Export → Interactive HTML**. Send the downloaded file or serve it on a static host.
 
 You can also import PNG, JPEG or WebP images, paste a screenshot, or record a screen where your browser permits it. Desktop Chrome and Edge are a good starting point. Capture needs permission and a secure context. For local hosting, run `python -m http.server 8000 --bind 127.0.0.1` in the checkout and open [localhost:8000](http://localhost:8000).

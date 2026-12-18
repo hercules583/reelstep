@@ -4,7 +4,7 @@
 
 **把一段录屏变成可以亲手操作的产品演示。**
 
-[下载编辑器](https://github.com/hercules583/reelstep/raw/refs/heads/main/index.html) · [下载 8 秒示例视频](https://github.com/hercules583/reelstep/raw/refs/heads/main/examples/drift.webm) · [English](README.md)
+[下载 Reelstep 压缩包（ZIP）](https://github.com/hercules583/reelstep/archive/refs/heads/main.zip) · [使用方法](#先试一下) · [English](README.md)
 
 ![Reelstep 编辑器，第一步有两个可点击的位置](docs/studio.jpg)
 
@@ -16,9 +16,9 @@
 
 ## 先试一下
 
-1. 下载 [index.html](https://github.com/hercules583/reelstep/raw/refs/heads/main/index.html)，用电脑浏览器打开。如果看到源码，另存为 HTML 后打开。右上方可切换中英文。
+1. **[下载 ZIP 压缩包](https://github.com/hercules583/reelstep/archive/refs/heads/main.zip)**。在 Windows 上右键点击压缩包，选择「全部解压」，打开解压后的 `reelstep-main` 文件夹，双击 **`index.html`**。编辑器会在浏览器里打开，无需安装。右上角可切换中英文。
 2. 点击 **预览**。以示例音乐应用 Drift 为例，点右下角的圆点，打开混音器、加雨声、保存混音。重新开始后，点顶部「我的混音」旁的圆点，可以直接查看收藏。点击「返回」会回到刚才的页面。
-3. 退出预览，拖入 [8 秒录屏](https://github.com/hercules583/reelstep/raw/refs/heads/main/examples/drift.webm)。这段示例有 4 个场景。拖动进度条可以手动补帧，点缩略图上的 × 可以去掉多余画面。
+3. 退出预览，从解压目录的 `examples` 文件夹把 `drift.webm` 拖入编辑器。这段示例有 4 个场景。拖动进度条可以手动补帧，点缩略图上的 × 可以去掉多余画面。
 4. 把点击点移到对应按钮，补上标题和说明，点击 **导出 → 交互式 HTML**。对方下载后用浏览器打开即可。
 
 也可以直接粘贴截图、导入多张 PNG、JPEG 或 WebP，或使用浏览器支持的屏幕录制功能。录屏需要浏览器授权和安全上下文。若本地文件无法启用录屏，可在项目目录运行 `python -m http.server 8000 --bind 127.0.0.1`，打开 [localhost:8000](http://localhost:8000)。
