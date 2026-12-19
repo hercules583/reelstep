@@ -35,6 +35,8 @@ Suppose a customer asks, **“How do I create a project?”** Send them one HTML
 3. **Show where to click.** Drag the suggested dot onto a button in the picture. Write a **Caption** and a short **Button label**. Check every position, as a video only shows which pixels changed. Use **Hotspot** and **On click, go to** for alternative paths.
 4. **Check and share.** Use **Redact** to cover private details on each screen. **Preview** every path. Select **Export → Interactive HTML** to share the guide. You can import this same file later to update it.
 
+**Did a menu open between two steps?** The default **Balanced** setting looks for small changes that stay visible across several samples, such as an open menu or a “Link copied” message. Pause briefly on those screens while recording. If a message disappears too fast, scrub to it and choose **Add frame**.
+
 | Want to… | Choose | Result |
 | --- | --- | --- |
 | Let someone practice | Export → Interactive HTML | An offline web page with clickable steps and branches |

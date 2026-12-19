@@ -10,6 +10,10 @@ Make changes in `src/`. The small bundler in `scripts/build.mjs` inlines modules
 
 ## Browser checks
 
+On GitHub Actions, `npm test` also runs a Chrome smoke test against the checked-in `index.html`. To run it locally, rebuild the editor, put a matching ChromeDriver on your PATH and run `REELSTEP_BROWSER=1 node --test tests/browser.test.mjs`. The test opens local files, saves a project, exports HTML, follows the hotspots and reopens the export for editing.
+
+For a small-change regression check, import [share.webm](tests/fixtures/share.webm). This synthetic eight-second clip shows a share button, its menu, a “Link copied” message and the initial screen again, each for two seconds. **Balanced** should keep all four states. **Fewer** should keep just the opening frame. Check **More** as well, then restore **Balanced** before importing.
+
 1. Open `index.html`. On the start screen click **New project → Use template → Create project**. Check the final board. Switch languages. Choose **Edit this example**, change the first caption, then click the logo and **Return to editor**. Check that the caption survived. Preview the tour.
    - Try **Import media → Drift (silent)**. Follow the first pin, go back, then use the other pin to jump to scene four. Back should return to scene one.
    - Open `examples/demo.html` in the browser, then import the same file as a project. Both should show four scenes with the Chinese text.
