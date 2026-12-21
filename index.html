@@ -393,11 +393,13 @@ function rect(a, b) {
 
 // Use a coarse RGB thumbnail. A changed pixel must clear a noise floor, so
 // codec shimmer or a blinking cursor doesn't become a new scene on its own.
+function changed(a,b,i) {
+  return Math.abs(a[i]-b[i]) + Math.abs(a[i+1]-b[i+1]) + Math.abs(a[i+2]-b[i+2]) >= 60
+}
 function compare(a, b, width) {
   let count = 0, sx = 0, sy = 0
   for (let i = 0; i < a.length; i += 4) {
-    const dist = Math.abs(a[i]-b[i]) + Math.abs(a[i+1]-b[i+1]) + Math.abs(a[i+2]-b[i+2])
-    if (dist < 60) continue
+    if (!changed(a,b,i)) continue
     count++
     sx += (i / 4) % width + 0.5
     sy += Math.floor(i / 4 / width) + 0.5
@@ -406,9 +408,32 @@ function compare(a, b, width) {
     y: count ? sy / count / (a.length / 4 / width) : .5}
 }
 
+const BALANCED = .026, DETAIL = .006
+
+// A menu can cover less than the normal change threshold. Count only pixels
+// that still look like the candidate in both following samples. Require some
+// 2x2 patches too, so scattered text or codec noise doesn't count as a panel.
+function stableDetail(samples, previous, index, width) {
+  if (index + 2 >= samples.length) return false
+  const before = samples[previous].rgba, frame = samples[index].rgba
+  const next = samples[index+1].rgba, later = samples[index+2].rgba
+  const stable = new Uint8Array(frame.length / 4)
+  let pixels = 0, patches = 0
+  for (let p = 0; p < stable.length; p++) {
+    const i = p * 4
+    if (!changed(before,frame,i) || !changed(before,next,i) || !changed(before,later,i)) continue
+    if (changed(frame,next,i) || changed(frame,later,i)) continue
+    stable[p] = 1
+    pixels++
+    if (p >= width && p % width && stable[p-1] && stable[p-width] && stable[p-width-1]) patches++
+  }
+  const minimum = stable.length * DETAIL
+  return pixels >= minimum && patches >= minimum / 2
+}
+
 // Prefer stable frames over mid-scroll frames. Collapse consecutive near-duplicates,
 // then rank transitions by magnitude if a long recording exceeds the review budget.
-function detect(samples, width, threshold = .026, budget = LIMIT) {
+function detect(samples, width, threshold = BALANCED, budget = LIMIT) {
   if (!samples.length) return []
   const selected = []
   const delta = (i, j) => compare(samples[i].rgba, samples[j].rgba, width)
@@ -418,8 +443,12 @@ function detect(samples, width, threshold = .026, budget = LIMIT) {
     if (!quiet && i !== 0) continue
     const prev = selected.at(-1)
     if (prev) {
+      if (i !== last && samples[i].t - samples[prev.index].t < .45) continue
       const {ratio} = delta(prev.index, i)
-      if (ratio < threshold || (i !== last && samples[i].t - samples[prev.index].t < .45)) continue
+      if (ratio < threshold) {
+        if (threshold !== BALANCED || ratio < DETAIL) continue
+        if (!stableDetail(samples, prev.index, i, width)) continue
+      }
       selected.push({index: i, score: ratio})
     } else selected.push({index: i, score: Infinity})
   }
